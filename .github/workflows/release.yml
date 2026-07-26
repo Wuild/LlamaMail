@@ -70,8 +70,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runtime: [linux-x64, linux-arm64]
-    runs-on: ubuntu-24.04
+        include:
+          - runtime: linux-x64
+            runner: ubuntu-24.04
+          - runtime: linux-arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
