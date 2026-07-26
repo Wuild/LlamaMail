@@ -1341,6 +1341,302 @@ public sealed class LlamaMailDatabase
         await transaction.CommitAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<(
+        long MessageId,
+        long AccountId,
+        string FolderPath,
+        uint Uid)>> MoveCachedMessagesAsync(
+        IReadOnlyCollection<long> messageIds,
+        long destinationFolderId,
+        CancellationToken cancellationToken = default)
+    {
+        var ids = messageIds.Distinct().ToArray();
+        if (ids.Length == 0)
+            return [];
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var transaction =
+            (SqliteTransaction)await connection.BeginTransactionAsync(
+                cancellationToken);
+        var locations = new List<(
+            long MessageId,
+            long AccountId,
+            string FolderPath,
+            uint Uid,
+            long FolderId,
+            bool IsUnread)>();
+
+        for (var index = 0; index < ids.Length; index++)
+        {
+            await using var stateCommand = connection.CreateCommand();
+            stateCommand.Transaction = transaction;
+            stateCommand.CommandText =
+                """
+                SELECT messages.id, messages.account_id, folders.path,
+                       messages.uid, messages.folder_id, messages.is_read
+                FROM messages
+                INNER JOIN folders ON folders.id = messages.folder_id
+                WHERE messages.id = $messageId
+                """;
+            stateCommand.Parameters.AddWithValue("$messageId", ids[index]);
+            await using var reader =
+                await stateCommand.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+                throw new InvalidOperationException(
+                    $"Message {ids[index]} was not found in the local cache.");
+            locations.Add((
+                reader.GetInt64(0),
+                reader.GetInt64(1),
+                reader.GetString(2),
+                checked((uint)reader.GetInt64(3)),
+                reader.GetInt64(4),
+                !reader.GetBoolean(5)));
+        }
+
+        var accountIds = locations
+            .Select(location => location.AccountId)
+            .Distinct()
+            .ToArray();
+        if (accountIds.Length != 1)
+            throw new InvalidOperationException(
+                "Messages cannot be moved between accounts.");
+
+        await using (var destinationCommand = connection.CreateCommand())
+        {
+            destinationCommand.Transaction = transaction;
+            destinationCommand.CommandText =
+                "SELECT account_id FROM folders WHERE id = $folderId";
+            destinationCommand.Parameters.AddWithValue(
+                "$folderId",
+                destinationFolderId);
+            var destinationAccountId =
+                await destinationCommand.ExecuteScalarAsync(cancellationToken);
+            if (destinationAccountId is null ||
+                Convert.ToInt64(destinationAccountId) != accountIds[0])
+            {
+                throw new InvalidOperationException(
+                    "The destination folder belongs to another account.");
+            }
+        }
+
+        var moving = locations
+            .Where(location => location.FolderId != destinationFolderId)
+            .ToArray();
+        foreach (var location in moving)
+        {
+            await using var moveCommand = connection.CreateCommand();
+            moveCommand.Transaction = transaction;
+            moveCommand.CommandText =
+                """
+                UPDATE messages
+                SET folder_id = $destinationFolderId, uid = $temporaryUid
+                WHERE id = $messageId
+                """;
+            moveCommand.Parameters.AddWithValue(
+                "$destinationFolderId",
+                destinationFolderId);
+            moveCommand.Parameters.AddWithValue(
+                "$temporaryUid",
+                4_000_000_000L + location.MessageId % 200_000_000L);
+            moveCommand.Parameters.AddWithValue(
+                "$messageId",
+                location.MessageId);
+            await moveCommand.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        foreach (var sourceGroup in moving.GroupBy(
+                     location => location.FolderId))
+        {
+            await using var sourceCommand = connection.CreateCommand();
+            sourceCommand.Transaction = transaction;
+            sourceCommand.CommandText =
+                """
+                UPDATE folders
+                SET total_count = MAX(0, total_count - $count),
+                    unread_count = MAX(0, unread_count - $unreadCount)
+                WHERE id = $folderId
+                """;
+            sourceCommand.Parameters.AddWithValue(
+                "$count",
+                sourceGroup.Count());
+            sourceCommand.Parameters.AddWithValue(
+                "$unreadCount",
+                sourceGroup.Count(location => location.IsUnread));
+            sourceCommand.Parameters.AddWithValue(
+                "$folderId",
+                sourceGroup.Key);
+            await sourceCommand.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        if (moving.Length > 0)
+        {
+            await using var destinationCountCommand =
+                connection.CreateCommand();
+            destinationCountCommand.Transaction = transaction;
+            destinationCountCommand.CommandText =
+                """
+                UPDATE folders
+                SET total_count = total_count + $count,
+                    unread_count = unread_count + $unreadCount
+                WHERE id = $folderId
+                """;
+            destinationCountCommand.Parameters.AddWithValue(
+                "$count",
+                moving.Length);
+            destinationCountCommand.Parameters.AddWithValue(
+                "$unreadCount",
+                moving.Count(location => location.IsUnread));
+            destinationCountCommand.Parameters.AddWithValue(
+                "$folderId",
+                destinationFolderId);
+            await destinationCountCommand.ExecuteNonQueryAsync(
+                cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return moving
+            .Select(location => (
+                location.MessageId,
+                location.AccountId,
+                location.FolderPath,
+                location.Uid))
+            .ToArray();
+    }
+
+    public async Task SetMessagesReadAsync(
+        IReadOnlyCollection<long> messageIds,
+        bool isRead,
+        CancellationToken cancellationToken = default)
+    {
+        var ids = messageIds.Distinct().ToArray();
+        if (ids.Length == 0)
+            return;
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var transaction =
+            (SqliteTransaction)await connection.BeginTransactionAsync(
+                cancellationToken);
+        var unreadDeltas = new Dictionary<long, int>();
+        foreach (var messageId in ids)
+        {
+            long? folderId = null;
+            bool? previousState = null;
+            await using (var stateCommand = connection.CreateCommand())
+            {
+                stateCommand.Transaction = transaction;
+                stateCommand.CommandText =
+                    "SELECT folder_id, is_read FROM messages WHERE id = $messageId";
+                stateCommand.Parameters.AddWithValue("$messageId", messageId);
+                await using var reader =
+                    await stateCommand.ExecuteReaderAsync(cancellationToken);
+                if (await reader.ReadAsync(cancellationToken))
+                {
+                    folderId = reader.GetInt64(0);
+                    previousState = reader.GetBoolean(1);
+                }
+            }
+            if (folderId is null)
+                continue;
+
+            await using var updateCommand = connection.CreateCommand();
+            updateCommand.Transaction = transaction;
+            updateCommand.CommandText =
+                """
+                UPDATE messages
+                SET is_read = $isRead, pending_read_state = $isRead
+                WHERE id = $messageId
+                """;
+            updateCommand.Parameters.AddWithValue("$isRead", isRead);
+            updateCommand.Parameters.AddWithValue("$messageId", messageId);
+            await updateCommand.ExecuteNonQueryAsync(cancellationToken);
+
+            if (previousState != isRead)
+            {
+                unreadDeltas[folderId.Value] =
+                    unreadDeltas.GetValueOrDefault(folderId.Value) +
+                    (isRead ? -1 : 1);
+            }
+        }
+
+        foreach (var (folderId, delta) in unreadDeltas)
+        {
+            await using var folderCommand = connection.CreateCommand();
+            folderCommand.Transaction = transaction;
+            folderCommand.CommandText =
+                """
+                UPDATE folders
+                SET unread_count = MAX(0, unread_count + $delta)
+                WHERE id = $folderId
+                """;
+            folderCommand.Parameters.AddWithValue("$delta", delta);
+            folderCommand.Parameters.AddWithValue("$folderId", folderId);
+            await folderCommand.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task SetMessagesTagAsync(
+        IReadOnlyCollection<long> messageIds,
+        string? tag,
+        CancellationToken cancellationToken = default)
+    {
+        var ids = messageIds.Distinct().ToArray();
+        if (ids.Length == 0)
+            return;
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var transaction =
+            (SqliteTransaction)await connection.BeginTransactionAsync(
+                cancellationToken);
+        foreach (var messageId in ids)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText =
+                "UPDATE messages SET tag = $tag WHERE id = $messageId";
+            command.Parameters.AddWithValue("$tag", DbValue(tag));
+            command.Parameters.AddWithValue("$messageId", messageId);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task DeleteCachedMessagesAtLocationsAsync(
+        IReadOnlyCollection<(string FolderPath, uint Uid)> locations,
+        long accountId,
+        CancellationToken cancellationToken = default)
+    {
+        if (locations.Count == 0)
+            return;
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var transaction =
+            (SqliteTransaction)await connection.BeginTransactionAsync(
+                cancellationToken);
+        foreach (var location in locations.Distinct())
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText =
+                """
+                DELETE FROM messages
+                WHERE account_id = $accountId
+                  AND uid = $uid
+                  AND folder_id = (
+                      SELECT id FROM folders
+                      WHERE account_id = $accountId AND path = $folderPath
+                  )
+                """;
+            command.Parameters.AddWithValue("$accountId", accountId);
+            command.Parameters.AddWithValue("$uid", location.Uid);
+            command.Parameters.AddWithValue(
+                "$folderPath",
+                location.FolderPath);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
+    }
+
     public async Task DeleteCachedMessageAsync(
         long messageId,
         CancellationToken cancellationToken = default)
@@ -1387,6 +1683,66 @@ public sealed class LlamaMailDatabase
             await countCommand.ExecuteNonQueryAsync(cancellationToken);
         }
 
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task DeleteCachedMessagesAsync(
+        IReadOnlyCollection<long> messageIds,
+        CancellationToken cancellationToken = default)
+    {
+        var ids = messageIds.Distinct().ToArray();
+        if (ids.Length == 0)
+            return;
+
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var transaction =
+            (SqliteTransaction)await connection.BeginTransactionAsync(
+                cancellationToken);
+        var folderDeltas = new Dictionary<long, (int Total, int Unread)>();
+        foreach (var messageId in ids)
+        {
+            await using (var stateCommand = connection.CreateCommand())
+            {
+                stateCommand.Transaction = transaction;
+                stateCommand.CommandText =
+                    "SELECT folder_id, is_read FROM messages WHERE id = $messageId";
+                stateCommand.Parameters.AddWithValue("$messageId", messageId);
+                await using var reader =
+                    await stateCommand.ExecuteReaderAsync(cancellationToken);
+                if (await reader.ReadAsync(cancellationToken))
+                {
+                    var folderId = reader.GetInt64(0);
+                    var current = folderDeltas.GetValueOrDefault(folderId);
+                    folderDeltas[folderId] = (
+                        current.Total + 1,
+                        current.Unread + (reader.GetBoolean(1) ? 0 : 1));
+                }
+            }
+
+            await using var deleteCommand = connection.CreateCommand();
+            deleteCommand.Transaction = transaction;
+            deleteCommand.CommandText =
+                "DELETE FROM messages WHERE id = $messageId";
+            deleteCommand.Parameters.AddWithValue("$messageId", messageId);
+            await deleteCommand.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        foreach (var (folderId, delta) in folderDeltas)
+        {
+            await using var countCommand = connection.CreateCommand();
+            countCommand.Transaction = transaction;
+            countCommand.CommandText =
+                """
+                UPDATE folders
+                SET total_count = MAX(0, total_count - $total),
+                    unread_count = MAX(0, unread_count - $unread)
+                WHERE id = $folderId
+                """;
+            countCommand.Parameters.AddWithValue("$total", delta.Total);
+            countCommand.Parameters.AddWithValue("$unread", delta.Unread);
+            countCommand.Parameters.AddWithValue("$folderId", folderId);
+            await countCommand.ExecuteNonQueryAsync(cancellationToken);
+        }
         await transaction.CommitAsync(cancellationToken);
     }
 

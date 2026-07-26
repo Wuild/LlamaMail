@@ -1,0 +1,71 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LlamaMail.Views.UpdateAvailableWindow"
+        Classes="llama-window"
+        Title="LlamaMail update"
+        Icon="/Assets/LlamaMail.ico"
+        Width="520"
+        Height="320"
+        CanResize="False"
+        WindowDecorations="Full"
+        WindowStartupLocation="CenterOwner">
+    <Grid RowDefinitions="*,Auto">
+        <Grid Margin="28,24,28,20"
+              RowDefinitions="Auto,Auto,Auto,Auto,*">
+            <Border Width="48"
+                    Height="48"
+                    CornerRadius="12"
+                    Background="{DynamicResource AppSelectedBrush}"
+                    HorizontalAlignment="Left">
+                <LucideIcon Kind="Download"
+                            Size="23"
+                            StrokeWidth="1.8"
+                            Foreground="#4D86BE"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+            </Border>
+            <TextBlock x:Name="HeadingText"
+                       Grid.Row="1"
+                       Text="A LlamaMail update is available"
+                       FontSize="21"
+                       FontWeight="SemiBold"
+                       Margin="0,16,0,0" />
+            <TextBlock x:Name="DescriptionText"
+                       Grid.Row="2"
+                       Classes="muted"
+                       TextWrapping="Wrap"
+                       Margin="0,7,0,0" />
+            <ProgressBar x:Name="DownloadProgress"
+                         Grid.Row="3"
+                         IsVisible="False"
+                         Minimum="0"
+                         Maximum="100"
+                         Height="5"
+                         Margin="0,18,0,0" />
+            <TextBlock x:Name="ProgressText"
+                       Grid.Row="4"
+                       IsVisible="False"
+                       Classes="muted"
+                       FontSize="11"
+                       Margin="0,7,0,0" />
+        </Grid>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource AppCardBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="18,13">
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="8">
+                <Button x:Name="LaterButton"
+                        Content="Not now"
+                        Click="Later_Click" />
+                <Button x:Name="UpdateButton"
+                        Classes="primary"
+                        Content="Download and restart"
+                        Click="Update_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

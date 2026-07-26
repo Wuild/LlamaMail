@@ -1518,13 +1518,16 @@ public partial class MainViewModel : ViewModelBase
             return;
         SettingsStatus = "Checking for updates…";
         var result = await _services.AutoUpdates.CheckAndDownloadAsync();
-        SettingsStatus = result switch
+        SettingsStatus = result.Result switch
         {
             AutoUpdateResult.NotInstalled => "Updates are available in packaged builds.",
             AutoUpdateResult.UpToDate => "LlamaMail is up to date.",
             AutoUpdateResult.ReadyToApply => "Update downloaded. It will be applied when LlamaMail restarts.",
             AutoUpdateResult.Cancelled => "Update check cancelled.",
-            _ => "Update check failed. See the application log for details."
+            AutoUpdateResult.Available => "An update is available.",
+            _ => string.IsNullOrWhiteSpace(result.Error)
+                ? "Update check failed. See the application log for details."
+                : $"Update check failed: {result.Error}"
         };
     }
 
@@ -2249,11 +2252,10 @@ public partial class MainViewModel : ViewModelBase
         var moved = new List<MailMessage>();
         try
         {
-            foreach (var message in targets)
-            {
-                await _services.MailSync.MoveAsync(message.Id, destination);
-                moved.Add(message);
-            }
+            await _services.MailSync.MoveManyAsync(
+                targets.Select(message => message.Id).ToArray(),
+                destination);
+            moved.AddRange(targets);
 
             var movedIds = moved.Select(message => message.Id).ToHashSet();
             for (var index = Messages.Count - 1; index >= 0; index--)
@@ -2297,10 +2299,8 @@ public partial class MainViewModel : ViewModelBase
 
         try
         {
-            var deletedCount = 0;
-            foreach (var message in targets)
-                deletedCount +=
-                    await _services.MailSync.DeleteThreadAsync(message);
+            var deletedCount =
+                await _services.MailSync.DeleteThreadsManyAsync(targets);
             await RefreshLocalMailboxAsync();
             StatusText =
                 $"Moved {deletedCount} message{(deletedCount == 1 ? "" : "s")} " +
@@ -2325,8 +2325,8 @@ public partial class MainViewModel : ViewModelBase
 
         try
         {
-            foreach (var message in targets)
-                await _services.MailSync.ArchiveAsync(message.Id);
+            await _services.MailSync.ArchiveManyAsync(
+                targets.Select(message => message.Id).ToArray());
             await RefreshLocalMailboxAsync();
             StatusText =
                 $"Archived {targets.Length} message" +
@@ -2342,17 +2342,45 @@ public partial class MainViewModel : ViewModelBase
         IReadOnlyCollection<MailMessage> messages,
         bool isRead)
     {
+        if (_services is null)
+            return;
         var targets = messages
             .DistinctBy(message => message.Id)
             .Where(message => message.IsRead != isRead)
             .ToArray();
+        if (targets.Length == 0)
+            return;
+
+        var previousStates = targets.ToDictionary(
+            message => message.Id,
+            message => message.IsRead);
         foreach (var message in targets)
-            await SetMessageReadLocallyAsync(message, isRead);
-        if (targets.Length > 1)
+            ApplyOptimisticMessageReadState(message, isRead);
+        try
         {
+            await _services.MailSync.MarkReadManyAsync(
+                targets.Select(message => message.Id).ToArray(),
+                isRead);
             StatusText =
                 $"Marked {targets.Length} messages as " +
-                (isRead ? "read" : "unread");
+                (isRead ? "read" : "unread") +
+                " locally; syncingâ€¦";
+        }
+        catch (Exception exception)
+        {
+            foreach (var message in targets)
+            {
+                var current =
+                    Messages.FirstOrDefault(item => item.Id == message.Id) ??
+                    message;
+                if (current.IsRead == isRead)
+                {
+                    ApplyOptimisticMessageReadState(
+                        current,
+                        previousStates[message.Id]);
+                }
+            }
+            StatusText = $"Could not update messages: {exception.Message}";
         }
     }
 
@@ -2380,14 +2408,14 @@ public partial class MainViewModel : ViewModelBase
 
         try
         {
+            await _services.BackgroundJobs.RunAsync(
+                $"message-tags:{targets[0].AccountId}",
+                token => _services.Database.SetMessagesTagAsync(
+                    targets.Select(message => message.Id).ToArray(),
+                    normalized,
+                    token));
             foreach (var message in targets)
             {
-                await _services.BackgroundJobs.RunAsync(
-                    $"message-tag:{message.Id}",
-                    token => _services.Database.SetMessageTagAsync(
-                        message.Id,
-                        normalized,
-                        token));
                 foreach (var item in Messages
                              .Concat(ConversationMessages)
                              .Concat(SearchResults)

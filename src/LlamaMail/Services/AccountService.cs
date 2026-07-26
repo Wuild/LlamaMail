@@ -210,14 +210,59 @@ public sealed class AccountService(
 
         var domain = address[(at + 1)..].ToLowerInvariant();
         var protocol = preferredProtocol.Equals("pop3", StringComparison.OrdinalIgnoreCase) ? "pop3" : "imap";
-        var urls = new[]
+        var autoconfigHost = $"autoconfig.{domain}";
+        var urls = new List<string>
         {
-            $"https://autoconfig.{domain}/mail/config-v1.1.xml?emailaddress={Uri.EscapeDataString(address)}",
+            $"https://{autoconfigHost}/mail/config-v1.1.xml?emailaddress={Uri.EscapeDataString(address)}",
             $"https://{domain}/.well-known/autoconfig/mail/config-v1.1.xml?emailaddress={Uri.EscapeDataString(address)}"
         };
+        try
+        {
+            var cnameDns = new LookupClient(new LookupClientOptions
+            {
+                Timeout = TimeSpan.FromSeconds(4),
+                Retries = 1,
+                UseCache = true
+            });
+            var cnameResponse = await cnameDns.QueryAsync(
+                autoconfigHost,
+                QueryType.CNAME,
+                cancellationToken: cancellationToken);
+            var canonicalHost = cnameResponse.Answers
+                .CnameRecords()
+                .Select(record =>
+                    record.CanonicalName.Value.TrimEnd('.'))
+                .FirstOrDefault(host =>
+                    !string.IsNullOrWhiteSpace(host) &&
+                    !host.Equals(
+                        autoconfigHost,
+                        StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(canonicalHost))
+            {
+                urls.Add(
+                    $"https://{canonicalHost}/mail/config-v1.1.xml" +
+                    $"?emailaddress={Uri.EscapeDataString(address)}");
+                logs.Write(
+                    "APP",
+                    "info",
+                    "mail-autodiscovery",
+                    $"Autoconfig alias {autoconfigHost} resolves to " +
+                    $"{canonicalHost}; trying the canonical TLS host.");
+            }
+        }
+        catch (Exception exception) when (
+            exception is DnsResponseException or TaskCanceledException)
+        {
+            logs.Write(
+                "APP",
+                "warn",
+                "mail-autodiscovery",
+                $"CNAME lookup for {autoconfigHost} failed: " +
+                exception.Message);
+        }
 
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-        foreach (var url in urls)
+        foreach (var url in urls.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             try
             {

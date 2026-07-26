@@ -2576,7 +2576,7 @@
                                                 <Grid ColumnDefinitions="*,Auto">
                                                     <StackPanel>
                                                         <TextBlock Text="Auto update" />
-                                                        <TextBlock Text="Automatically check for and prepare new versions."
+                                                        <TextBlock Text="Download, install, and restart automatically during startup."
                                                                    Classes="muted" FontSize="11" />
                                                     </StackPanel>
                                                     <ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsAutoUpdateEnabled, Mode=TwoWay}" />

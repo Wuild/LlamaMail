@@ -262,6 +262,100 @@ public sealed class ContactAndDatabaseTests
         }
     }
 
+    [TestMethod]
+    public async Task BulkMoveCleanupRemovesRowsReimportedDuringOptimisticSync()
+    {
+        var path = Path.Combine(
+            Path.GetTempPath(),
+            $"llamamail-bulk-move-{Guid.NewGuid():N}.sqlite");
+        try
+        {
+            var database = new LlamaMailDatabase(path);
+            await database.InitializeAsync();
+            var accountId =
+                await database.AddAccountAsync(CreateAccountRequest());
+            await database.UpsertFolderAsync(
+                accountId,
+                "Inbox",
+                "INBOX",
+                "inbox",
+                2,
+                2);
+            await database.UpsertFolderAsync(
+                accountId,
+                "Trash",
+                "Trash",
+                "trash",
+                0,
+                0);
+            var folders = await database.GetFoldersAsync(accountId);
+            var inbox = folders.Single(folder => folder.Type == "inbox");
+            var trash = folders.Single(folder => folder.Type == "trash");
+            var firstId = await database.UpsertMessageAsync(
+                CreateMessage(accountId, inbox.Id, 41, "First"));
+            var secondId = await database.UpsertMessageAsync(
+                CreateMessage(accountId, inbox.Id, 42, "Second"));
+
+            var locations = await database.MoveCachedMessagesAsync(
+                [firstId, secondId],
+                trash.Id);
+
+            // Simulate a pull that started before the server-side move. The
+            // original source UIDs are imported again while temporary rows
+            // already exist in Trash.
+            await database.UpsertMessageAsync(
+                CreateMessage(accountId, inbox.Id, 41, "First"));
+            await database.UpsertMessageAsync(
+                CreateMessage(accountId, inbox.Id, 42, "Second"));
+            Assert.HasCount(2, await database.GetMessagesAsync(inbox.Id));
+
+            await database.DeleteCachedMessagesAtLocationsAsync(
+                locations
+                    .Select(location => (
+                        location.FolderPath,
+                        location.Uid))
+                    .ToArray(),
+                accountId);
+
+            Assert.HasCount(0, await database.GetMessagesAsync(inbox.Id));
+            Assert.HasCount(2, await database.GetMessagesAsync(trash.Id));
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            foreach (var candidate in new[]
+                     {
+                         path,
+                         path + "-wal",
+                         path + "-shm"
+                     })
+            {
+                if (File.Exists(candidate))
+                    File.Delete(candidate);
+            }
+        }
+    }
+
+    private static MailMessage CreateMessage(
+        long accountId,
+        long folderId,
+        uint uid,
+        string subject) =>
+        new(
+            0,
+            accountId,
+            folderId,
+            uid,
+            $"<{uid}@example.com>",
+            subject,
+            "Sender",
+            "sender@example.com",
+            "alex@example.com",
+            DateTimeOffset.UtcNow,
+            false,
+            false,
+            100);
+
     private static AddMailAccountRequest CreateAccountRequest() =>
         new(
             "alex@example.com",

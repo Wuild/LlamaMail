@@ -139,6 +139,56 @@ public partial class App : Application
             await viewModel.InitializeAsync();
             if (viewModel.HasAccounts && !viewModel.OnboardingCompleted)
                 await viewModel.CompleteOnboardingAsync();
+
+            splash.SetStatus("Checking for updatesâ€¦");
+            splash.SetIndeterminateProgress();
+            var updateProgress = new Progress<AutoUpdateProgress>(
+                progress =>
+                {
+                    switch (progress.Stage)
+                    {
+                        case AutoUpdateStage.Checking:
+                            splash.SetStatus("Checking for updatesâ€¦");
+                            splash.SetIndeterminateProgress();
+                            break;
+                        case AutoUpdateStage.Downloading:
+                            splash.SetStatus(
+                                string.IsNullOrWhiteSpace(progress.Version)
+                                    ? "Downloading updateâ€¦"
+                                    : $"Downloading LlamaMail {progress.Version}â€¦");
+                            splash.SetDownloadProgress(
+                                progress.Percentage,
+                                progress.DownloadedBytes,
+                                progress.TotalBytes);
+                            break;
+                        case AutoUpdateStage.Ready:
+                            splash.SetStatus("Update ready to installâ€¦");
+                            splash.SetDownloadProgress(
+                                100,
+                                progress.TotalBytes,
+                                progress.TotalBytes);
+                            break;
+                    }
+                });
+            var updateResult =
+                await _services.AutoUpdates.CheckAsync(updateProgress);
+            if (_services.Settings.Current.AutoUpdateEnabled &&
+                updateResult.Result == AutoUpdateResult.Available)
+            {
+                updateResult =
+                    await _services.AutoUpdates.DownloadAvailableAsync(
+                        updateProgress);
+            }
+            if (_services.Settings.Current.AutoUpdateEnabled &&
+                updateResult.Result == AutoUpdateResult.ReadyToApply)
+            {
+                splash.SetStatus("Installing update and restartingâ€¦");
+                await viewModel.FlushPendingSettingsAsync();
+                _isQuitting = true;
+                _services.AutoUpdates.ApplyAndRestart();
+                return;
+            }
+
             UpdateTrayMenuState(viewModel);
             viewModel.PropertyChanged += (_, args) =>
             {
@@ -174,14 +224,39 @@ public partial class App : Application
             if (!viewModel.HasAccounts && viewModel.OnboardingCompleted)
                 Dispatcher.UIThread.Post(() => _ = _mainWindow.PromptForAccountAsync());
 
-            if (_services.Settings.Current.AutoUpdateEnabled)
-                _ = _services.AutoUpdates.CheckAndDownloadAsync();
+            if (!_services.Settings.Current.AutoUpdateEnabled &&
+                updateResult.Result is
+                    AutoUpdateResult.Available or
+                    AutoUpdateResult.ReadyToApply)
+            {
+                Dispatcher.UIThread.Post(
+                    () => _ = PromptForUpdateAsync(
+                        viewModel,
+                        updateResult));
+            }
         }
         catch (Exception exception)
         {
             _services.Logs.Write("APP", "error", "startup", exception.ToString());
             splash.SetStatus($"LlamaMail could not start: {exception.Message}");
         }
+    }
+
+    private async Task PromptForUpdateAsync(
+        MainViewModel viewModel,
+        AutoUpdateCheckResult update)
+    {
+        if (_services is null || _mainWindow is null)
+            return;
+        var dialog = new UpdateAvailableWindow(
+            _services.AutoUpdates,
+            update,
+            async () =>
+            {
+                await viewModel.FlushPendingSettingsAsync();
+                _isQuitting = true;
+            });
+        await dialog.ShowDialog<bool>(_mainWindow);
     }
 
     private void TrayIcon_Clicked(object? sender, EventArgs e) => ShowMainWindow();

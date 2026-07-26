@@ -42,7 +42,7 @@ public sealed class AppServices : IDisposable
             ContactSync,
             CalendarSync,
             Logs);
-        AutoUpdates = new AutoUpdateService(BackgroundJobs);
+        AutoUpdates = new AutoUpdateService(BackgroundJobs, Logs);
         Settings = new AppSettingsService(Path.Combine(dataDirectory, "settings.json"), BackgroundJobs);
         StartupRegistration = new StartupRegistrationService(
             BackgroundJobs,

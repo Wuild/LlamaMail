@@ -608,6 +608,72 @@ public sealed partial class MailSyncService(
             refreshMailbox: false);
     }
 
+    public async Task MarkReadManyAsync(
+        IReadOnlyCollection<long> messageIds,
+        bool isRead,
+        CancellationToken cancellationToken = default)
+    {
+        var ids = messageIds.Distinct().ToArray();
+        if (ids.Length == 0)
+            return;
+
+        var locations = await backgroundJobs.RunAsync(
+            $"local-bulk-read:{string.Join('-', ids)}",
+            async token =>
+            {
+                var result = new List<(
+                    long MessageId,
+                    long AccountId,
+                    string FolderPath,
+                    uint Uid)>();
+                foreach (var messageId in ids)
+                {
+                    var location =
+                        await database.GetMessageLocationAsync(
+                            messageId,
+                            token) ??
+                        throw new InvalidOperationException(
+                            $"Message {messageId} was not found.");
+                    result.Add((
+                        messageId,
+                        location.AccountId,
+                        location.FolderPath,
+                        location.Uid));
+                }
+                if (result.Select(item => item.AccountId).Distinct().Count() != 1)
+                    throw new InvalidOperationException(
+                        "Messages from different accounts cannot be updated together.");
+                await database.SetMessagesReadAsync(ids, isRead, token);
+                return result;
+            },
+            cancellationToken);
+
+        var accountId = locations[0].AccountId;
+        QueueConfirmation(
+            accountId,
+            locations[0].MessageId,
+            isRead
+                ? $"mark {locations.Count} messages read"
+                : $"mark {locations.Count} messages unread",
+            token => MarkReadManyOnServerAsync(
+                accountId,
+                locations,
+                isRead,
+                token),
+            afterReconciliation: async token =>
+            {
+                foreach (var location in locations)
+                {
+                    await database.ClearPendingMessageReadStateAsync(
+                        location.MessageId,
+                        isRead,
+                        token);
+                }
+            },
+            reconcileAccount: false,
+            refreshMailbox: false);
+    }
+
     private async Task ApplyPendingReadMutationsAsync(
         ImapClient client,
         long accountId,
@@ -676,6 +742,77 @@ public sealed partial class MailSyncService(
             await folder.AddFlagsAsync(uid, MessageFlags.Seen, silent: true, cancellationToken);
         else
             await folder.RemoveFlagsAsync(uid, MessageFlags.Seen, silent: true, cancellationToken);
+        await client.DisconnectAsync(true, cancellationToken);
+    }
+
+    private async Task MarkReadManyOnServerAsync(
+        long accountId,
+        IReadOnlyCollection<(
+            long MessageId,
+            long AccountId,
+            string FolderPath,
+            uint Uid)> locations,
+        bool isRead,
+        CancellationToken cancellationToken)
+    {
+        var account = await database.GetAccountAsync(
+            accountId,
+            cancellationToken);
+        if (account?.IncomingProtocol.Equals(
+                "pop3",
+                StringComparison.OrdinalIgnoreCase) == true)
+            return;
+        var credential = await secretStore.GetAsync(accountId, "imap");
+        if (account is null || credential is null)
+            return;
+
+        using var protocolLog = MailProtocolLogging.Create(
+            logs,
+            "IMAP",
+            $"account:{accountId}:bulk-mark-{(isRead ? "read" : "unread")}");
+        using var client = new ImapClient(protocolLog);
+        await client.ConnectAsync(
+            account.ImapHost,
+            account.ImapPort,
+            account.ImapSecure
+                ? SecureSocketOptions.SslOnConnect
+                : SecureSocketOptions.StartTls,
+            cancellationToken);
+        await client.AuthenticateAsync(
+            credential.Value.Username,
+            credential.Value.Secret,
+            cancellationToken);
+        foreach (var group in locations.GroupBy(
+                     location => location.FolderPath,
+                     StringComparer.OrdinalIgnoreCase))
+        {
+            var folder = await client.GetFolderAsync(
+                group.Key,
+                cancellationToken);
+            await folder.OpenAsync(
+                FolderAccess.ReadWrite,
+                cancellationToken);
+            var uids = group
+                .Select(location => new UniqueId(location.Uid))
+                .Distinct()
+                .ToArray();
+            if (isRead)
+            {
+                await folder.AddFlagsAsync(
+                    uids,
+                    MessageFlags.Seen,
+                    silent: true,
+                    cancellationToken);
+            }
+            else
+            {
+                await folder.RemoveFlagsAsync(
+                    uids,
+                    MessageFlags.Seen,
+                    silent: true,
+                    cancellationToken);
+            }
+        }
         await client.DisconnectAsync(true, cancellationToken);
     }
 
@@ -751,6 +888,153 @@ public sealed partial class MailSyncService(
                     token);
                 foreach (var location in locations)
                     await database.DeleteCachedMessageAsync(location.MessageId, token);
+                await database.DeleteCachedMessagesAtLocationsAsync(
+                    locations
+                        .Select(location => (
+                            location.FolderPath,
+                            location.Uid))
+                        .ToArray(),
+                    representative.AccountId,
+                    token);
+            });
+        return targets.Length;
+    }
+
+    public async Task<int> DeleteThreadsManyAsync(
+        IReadOnlyCollection<MailMessage> representatives,
+        CancellationToken cancellationToken = default)
+    {
+        var selected = representatives
+            .DistinctBy(message =>
+                string.IsNullOrWhiteSpace(message.ThreadKey)
+                    ? $"message:{message.Id}"
+                    : $"thread:{message.AccountId}:{message.ThreadKey}")
+            .ToArray();
+        if (selected.Length == 0)
+            return 0;
+        var accountIds = selected
+            .Select(message => message.AccountId)
+            .Distinct()
+            .ToArray();
+        if (accountIds.Length != 1)
+            throw new InvalidOperationException(
+                "Messages from different accounts cannot be deleted together.");
+        var accountId = accountIds[0];
+        var trash = await backgroundJobs.RunAsync(
+            $"local-folders:{accountId}",
+            token => database.GetFolderByTypeAsync(
+                accountId,
+                "trash",
+                token),
+            cancellationToken) ?? throw new InvalidOperationException(
+            "The account does not expose a trash folder.");
+
+        var targets = await backgroundJobs.RunAsync(
+            $"local-bulk-delete-targets:{accountId}",
+            async token =>
+            {
+                var result = new List<MailMessage>();
+                foreach (var representative in selected)
+                {
+                    if (string.IsNullOrWhiteSpace(
+                            representative.ThreadKey) ||
+                        representative.ThreadCount <= 1)
+                    {
+                        result.Add(representative);
+                        continue;
+                    }
+
+                    var thread = await database.GetThreadMessagesAsync(
+                        representative.AccountId,
+                        representative.ThreadKey,
+                        token);
+                    var permanentlyDeleting =
+                        representative.FolderId == trash.Id;
+                    result.AddRange(thread.Where(message =>
+                        permanentlyDeleting
+                            ? message.FolderId == trash.Id
+                            : message.FolderId != trash.Id));
+                }
+                return result
+                    .DistinctBy(message => message.Id)
+                    .ToArray();
+            },
+            cancellationToken);
+        if (targets.Length == 0)
+            return 0;
+
+        var locations = await backgroundJobs.RunAsync(
+            $"local-bulk-delete:{accountId}",
+            async token =>
+            {
+                var result = new List<(
+                    long MessageId,
+                    long AccountId,
+                    string FolderPath,
+                    uint Uid)>();
+                foreach (var target in targets)
+                {
+                    var location =
+                        await database.GetMessageLocationAsync(
+                            target.Id,
+                            token) ??
+                        throw new InvalidOperationException(
+                            $"Message {target.Id} was not found.");
+                    result.Add((
+                        target.Id,
+                        location.AccountId,
+                        location.FolderPath,
+                        location.Uid));
+                }
+
+                var movingIds = targets
+                    .Where(message => message.FolderId != trash.Id)
+                    .Select(message => message.Id)
+                    .ToArray();
+                if (movingIds.Length > 0)
+                {
+                    await database.MoveCachedMessagesAsync(
+                        movingIds,
+                        trash.Id,
+                        token);
+                }
+                var permanentIds = targets
+                    .Where(message => message.FolderId == trash.Id)
+                    .Select(message => message.Id)
+                    .ToArray();
+                if (permanentIds.Length > 0)
+                {
+                    await database.DeleteCachedMessagesAsync(
+                        permanentIds,
+                        token);
+                }
+                return result;
+            },
+            cancellationToken);
+
+        QueueConfirmation(
+            accountId,
+            locations[0].MessageId,
+            $"delete {targets.Length} messages",
+            async token =>
+            {
+                await MoveManyOnServerAsync(
+                    accountId,
+                    locations,
+                    trash.Path,
+                    SpecialFolder.Trash,
+                    token);
+                await database.DeleteCachedMessagesAsync(
+                    locations.Select(location => location.MessageId).ToArray(),
+                    token);
+                await database.DeleteCachedMessagesAtLocationsAsync(
+                    locations
+                        .Select(location => (
+                            location.FolderPath,
+                            location.Uid))
+                        .ToArray(),
+                    accountId,
+                    token);
             });
         return targets.Length;
     }
@@ -767,8 +1051,188 @@ public sealed partial class MailSyncService(
             location.AccountId,
             messageId,
             $"move to {destination.DisplayName}",
-            token => MoveOnServerAsync(location, destination.Path, token),
+            async token =>
+            {
+                await MoveOnServerAsync(location, destination.Path, token);
+                await database.DeleteCachedMessagesAtLocationsAsync(
+                    [(location.FolderPath, location.Uid)],
+                    location.AccountId,
+                    token);
+            },
             removeTemporaryMessage: true);
+    }
+
+    public Task MoveManyAsync(
+        IReadOnlyCollection<long> messageIds,
+        LlamaMail.Models.MailFolder destination,
+        CancellationToken cancellationToken = default) =>
+        MoveManyOptimisticallyAsync(
+            messageIds,
+            destination,
+            $"move {messageIds.Count} messages to {destination.DisplayName}",
+            null,
+            cancellationToken);
+
+    public async Task ArchiveManyAsync(
+        IReadOnlyCollection<long> messageIds,
+        CancellationToken cancellationToken = default)
+    {
+        var firstId = messageIds.FirstOrDefault();
+        if (firstId == 0)
+            return;
+        var location = await backgroundJobs.RunAsync(
+            $"local-message:{firstId}",
+            token => database.GetMessageLocationAsync(firstId, token),
+            cancellationToken) ?? throw new InvalidOperationException(
+            "The message was not found.");
+        var destination = await backgroundJobs.RunAsync(
+            $"local-folders:{location.AccountId}",
+            token => database.GetFolderByTypeAsync(
+                location.AccountId,
+                "archive",
+                token),
+            cancellationToken) ?? throw new InvalidOperationException(
+            "The account does not expose an archive folder.");
+        await MoveManyOptimisticallyAsync(
+            messageIds,
+            destination,
+            $"archive {messageIds.Count} messages",
+            SpecialFolder.Archive,
+            cancellationToken);
+    }
+
+    private async Task MoveManyOptimisticallyAsync(
+        IReadOnlyCollection<long> messageIds,
+        LlamaMail.Models.MailFolder destination,
+        string action,
+        SpecialFolder? specialFolder,
+        CancellationToken cancellationToken)
+    {
+        var ids = messageIds.Distinct().ToArray();
+        if (ids.Length == 0)
+            return;
+        var locations = await backgroundJobs.RunAsync(
+            $"local-bulk-move:{destination.AccountId}",
+            token => database.MoveCachedMessagesAsync(
+                ids,
+                destination.Id,
+                token),
+            cancellationToken);
+        if (locations.Count == 0)
+            return;
+
+        QueueConfirmation(
+            destination.AccountId,
+            locations[0].MessageId,
+            action,
+            async token =>
+            {
+                await MoveManyOnServerAsync(
+                    destination.AccountId,
+                    locations,
+                    destination.Path,
+                    specialFolder,
+                    token);
+                foreach (var location in locations)
+                {
+                    await database.DeleteCachedMessageAsync(
+                        location.MessageId,
+                        token);
+                }
+                await database.DeleteCachedMessagesAtLocationsAsync(
+                    locations
+                        .Select(location => (
+                            location.FolderPath,
+                            location.Uid))
+                        .ToArray(),
+                    destination.AccountId,
+                    token);
+            });
+    }
+
+    private async Task MoveManyOnServerAsync(
+        long accountId,
+        IReadOnlyCollection<(
+            long MessageId,
+            long AccountId,
+            string FolderPath,
+            uint Uid)> locations,
+        string destinationPath,
+        SpecialFolder? specialFolder,
+        CancellationToken cancellationToken)
+    {
+        var account = await database.GetAccountAsync(
+            accountId,
+            cancellationToken) ?? throw new InvalidOperationException(
+            "The message account was not found.");
+        if (account.IncomingProtocol.Equals(
+                "pop3",
+                StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(
+                "POP3 does not support server-side folder moves.");
+        var credential = await secretStore.GetAsync(accountId, "imap") ??
+                         throw new InvalidOperationException(
+                             "The IMAP password is missing from the system keyring.");
+
+        using var protocolLog = MailProtocolLogging.Create(
+            logs,
+            "IMAP",
+            $"account:{accountId}:bulk-move:{locations.Count}");
+        using var client = new ImapClient(protocolLog);
+        await client.ConnectAsync(
+            account.ImapHost,
+            account.ImapPort,
+            account.ImapSecure
+                ? SecureSocketOptions.SslOnConnect
+                : SecureSocketOptions.StartTls,
+            cancellationToken);
+        await client.AuthenticateAsync(
+            credential.Username,
+            credential.Secret,
+            cancellationToken);
+        var target = specialFolder is null
+            ? await client.GetFolderAsync(
+                destinationPath,
+                cancellationToken)
+            : client.GetFolder(specialFolder.Value) ??
+              await client.GetFolderAsync(
+                  destinationPath,
+                  cancellationToken);
+        foreach (var group in locations.GroupBy(
+                     location => location.FolderPath,
+                     StringComparer.OrdinalIgnoreCase))
+        {
+            var source = await client.GetFolderAsync(
+                group.Key,
+                cancellationToken);
+            await source.OpenAsync(
+                FolderAccess.ReadWrite,
+                cancellationToken);
+            var uids = group
+                .Select(location => new UniqueId(location.Uid))
+                .Distinct()
+                .ToArray();
+            if (string.Equals(
+                    source.FullName,
+                    target.FullName,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                await source.AddFlagsAsync(
+                    uids,
+                    MessageFlags.Deleted,
+                    silent: true,
+                    cancellationToken);
+                await source.ExpungeAsync(uids, cancellationToken);
+            }
+            else
+            {
+                await source.MoveToAsync(
+                    uids,
+                    target,
+                    cancellationToken);
+            }
+        }
+        await client.DisconnectAsync(true, cancellationToken);
     }
 
     private async Task<(long AccountId, string FolderPath, uint Uid)> ApplyLocalMoveAsync(
@@ -844,8 +1308,18 @@ public sealed partial class MailSyncService(
             location.AccountId,
             messageId,
             localFolderType == "trash" ? "move to Trash" : "archive",
-            token => MoveToSpecialFolderOnServerAsync(
-                location, destination, localDestination.Path, token),
+            async token =>
+            {
+                await MoveToSpecialFolderOnServerAsync(
+                    location,
+                    destination,
+                    localDestination.Path,
+                    token);
+                await database.DeleteCachedMessagesAtLocationsAsync(
+                    [(location.FolderPath, location.Uid)],
+                    location.AccountId,
+                    token);
+            },
             removeTemporaryMessage: true);
     }
 
