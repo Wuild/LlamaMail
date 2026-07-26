@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:LlamaMail.Views.Controls"
+        x:Class="LlamaMail.Views.MessageSourceWindow"
+        Classes="llama-window"
+        Title="Message source"
+        Icon="/Assets/LlamaMail.ico"
+        Width="1000" Height="760" MinWidth="640" MinHeight="420"
+        WindowDecorations="Full"
+        WindowStartupLocation="CenterOwner">
+  <Grid>
+    <Grid RowDefinitions="54,*" Background="{DynamicResource AppSurfaceBrush}">
+        <Border BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1"
+                Background="{DynamicResource AppPanelBrush}">
+            <Grid Margin="12,8" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <TextBlock x:Name="StatusText" Text="Loading original message source…"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Copy all" Click="CopyAll_Click" />
+                <Button Grid.Column="2" Content="Save as…" Click="SaveAs_Click" />
+            </Grid>
+        </Border>
+        <TextBox x:Name="SourceBox" Grid.Row="1" IsReadOnly="True"
+                 AcceptsReturn="True" TextWrapping="NoWrap"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 FontFamily="Consolas" FontSize="12" Padding="14"
+                 Background="{DynamicResource AppPanelBrush}" />
+    </Grid>
+  </Grid>
+</Window>

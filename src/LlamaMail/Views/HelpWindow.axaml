@@ -1,0 +1,281 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lucide="using:Lucide.Avalonia"
+        x:Class="LlamaMail.Views.HelpWindow"
+        x:CompileBindings="False"
+        Classes="llama-window"
+        Title="LlamaMail Help"
+        Icon="/Assets/LlamaMail.ico"
+        Width="980" Height="720"
+        MinWidth="760" MinHeight="560"
+        WindowDecorations="Full"
+        WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Thickness x:Key="TitleBarSeparatorMargin">230,0,0,0</Thickness>
+    </Window.Resources>
+
+    <Grid ColumnDefinitions="230,*"
+          Background="{DynamicResource AppSurfaceBrush}">
+        <Border Grid.Column="0"
+                Background="{DynamicResource AppRailBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,0,1,0"
+                Padding="14">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Help"
+                               FontSize="21"
+                               FontWeight="SemiBold"
+                               Margin="10,6,10,14" />
+                    <Button x:Name="ShortcutsNavigation"
+                            Classes="settings-nav active"
+                            Click="ShowShortcuts_Click">
+                        <Grid ColumnDefinitions="24,*">
+                            <lucide:LucideIcon Kind="Keyboard" Size="16"
+                                               VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Keyboard shortcuts"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                    <Button x:Name="LegalNavigation"
+                            Classes="settings-nav"
+                            Click="ShowLegal_Click">
+                        <Grid ColumnDefinitions="24,*">
+                            <lucide:LucideIcon Kind="Scale" Size="16"
+                                               VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Legal"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                    <Button x:Name="LicensesNavigation"
+                            Classes="settings-nav"
+                            Click="ShowLicenses_Click">
+                        <Grid ColumnDefinitions="24,*">
+                            <lucide:LucideIcon Kind="Library" Size="16"
+                                               VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Open-source licenses"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Margin="10,0">
+                    <TextBlock Text="LlamaMail" FontWeight="SemiBold" />
+                    <TextBlock x:Name="VersionText"
+                               Classes="muted"
+                               FontSize="11"
+                               Margin="0,3,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="*,Auto">
+            <Grid Grid.Row="0">
+                <ScrollViewer x:Name="ShortcutsPage">
+                    <StackPanel Margin="32,28" Spacing="16" MaxWidth="760"
+                                HorizontalAlignment="Stretch">
+                        <StackPanel>
+                            <TextBlock Text="Keyboard shortcuts"
+                                       FontSize="26"
+                                       FontWeight="SemiBold" />
+                            <TextBlock Text="Quick ways to navigate and manage mail without reaching for the mouse."
+                                       Classes="muted"
+                                       Margin="0,6,0,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Border Classes="settings-card">
+                            <StackPanel Spacing="0">
+                                <TextBlock Text="Application" FontSize="16"
+                                           FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Search synchronized mail" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Ctrl + F" /></Border>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Go back / forward" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+                                        <Border Classes="shortcut-key"><TextBlock Text="Mouse 4" /></Border>
+                                        <TextBlock Text="/" VerticalAlignment="Center" Classes="muted" />
+                                        <Border Classes="shortcut-key"><TextBlock Text="Mouse 5" /></Border>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Submit the active form" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Enter" /></Border>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Close an attached window or cancel" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Esc" /></Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="settings-card">
+                            <StackPanel Spacing="0">
+                                <TextBlock Text="Message list" FontSize="16"
+                                           FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Select every visible message" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Ctrl + A" /></Border>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Extend or toggle a selection" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+                                        <Border Classes="shortcut-key"><TextBlock Text="Shift + click" /></Border>
+                                        <TextBlock Text="/" VerticalAlignment="Center" Classes="muted" />
+                                        <Border Classes="shortcut-key"><TextBlock Text="Ctrl + click" /></Border>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Delete selected messages" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Delete" /></Border>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Clear a multiple selection" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Esc" /></Border>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Open a message in its own window" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Double-click" /></Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="settings-card">
+                            <StackPanel Spacing="0">
+                                <TextBlock Text="Composer" FontSize="16"
+                                           FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Bold" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Ctrl + B" /></Border>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Italic" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Ctrl + I" /></Border>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Underline" />
+                                    <Border Grid.Column="1" Classes="shortcut-key"><TextBlock Text="Ctrl + U" /></Border>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                    <TextBlock Text="Undo / redo" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+                                        <Border Classes="shortcut-key"><TextBlock Text="Ctrl + Z" /></Border>
+                                        <TextBlock Text="/" VerticalAlignment="Center" Classes="muted" />
+                                        <Border Classes="shortcut-key"><TextBlock Text="Ctrl + Y" /></Border>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="LegalPage" IsVisible="False">
+                    <StackPanel Margin="32,28" Spacing="16" MaxWidth="760"
+                                HorizontalAlignment="Stretch">
+                        <StackPanel>
+                            <TextBlock Text="Legal" FontSize="26" FontWeight="SemiBold" />
+                            <TextBlock Text="Policies and information governing your use of LlamaMail."
+                                       Classes="muted" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <Border Classes="settings-card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Text="Privacy policy" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="How LlamaMail handles account data, synchronized content, and diagnostics."
+                                               Classes="muted" Margin="0,5,16,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Open privacy policy"
+                                        Tag="https://github.com/Wuild/LlamaMail/blob/main/PRIVACY.md"
+                                        Click="OpenExternal_Click" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="settings-card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Text="Terms of service" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="The terms and conditions for using LlamaMail."
+                                               Classes="muted" Margin="0,5,16,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Open terms"
+                                        Tag="https://github.com/Wuild/LlamaMail/blob/main/TERMS.md"
+                                        Click="OpenExternal_Click" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="settings-card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Text="Project source" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="View the source code, report issues, and follow releases on GitHub."
+                                               Classes="muted" Margin="0,5,16,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Open GitHub"
+                                        Tag="https://github.com/Wuild/LlamaMail"
+                                        Click="OpenExternal_Click" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="LicensesPage" IsVisible="False">
+                    <StackPanel Margin="32,28" Spacing="16" MaxWidth="760"
+                                HorizontalAlignment="Stretch">
+                        <StackPanel>
+                            <TextBlock Text="Open-source licenses"
+                                       FontSize="26" FontWeight="SemiBold" />
+                            <TextBlock Text="LlamaMail is built with the following frameworks and libraries. Select a license to read its terms."
+                                       Classes="muted" Margin="0,6,0,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ItemsControl x:Name="LicensesList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Classes="settings-card" Margin="0,0,0,10">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="15"
+                                                           FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Version}"
+                                                           Classes="muted"
+                                                           FontSize="11"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Content="{Binding License}"
+                                                    Tag="{Binding Url}"
+                                                    Click="OpenExternal_Click" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <Border Grid.Row="1"
+                    BorderBrush="{DynamicResource AppBorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Background="{DynamicResource AppFooterBrush}"
+                    Padding="16,10">
+                <Button Content="Close"
+                        HorizontalAlignment="Right"
+                        MinWidth="88"
+                        IsCancel="True"
+                        Click="Close_Click" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

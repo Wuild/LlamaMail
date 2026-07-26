@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LlamaMail.Views.SplashWindow"
+        Title="LlamaMail"
+        Icon="/Assets/LlamaMail.ico"
+        Width="520" Height="330"
+        CanResize="False"
+        ShowInTaskbar="True"
+        WindowDecorations="None"
+        Padding="0"
+        ExtendClientAreaToDecorationsHint="False"
+        WindowStartupLocation="CenterScreen">
+    <Border Background="{DynamicResource AppRailBrush}"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="12"
+            BoxShadow="0 18 50 0 #80000000">
+        <Grid RowDefinitions="*,Auto">
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="12">
+                <Image Source="/Assets/llama.png"
+                       Width="132" Height="142"
+                       Stretch="Uniform" />
+                <TextBlock Text="LlamaMail"
+                           FontSize="27"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Your mail, contacts, and calendars"
+                           Classes="muted"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Margin="30,0,30,24" Spacing="9">
+                <TextBlock x:Name="StatusText"
+                           Text="Starting LlamaMail…"
+                           Classes="muted"
+                           FontSize="12"
+                           HorizontalAlignment="Center" />
+                <ProgressBar IsIndeterminate="True" Height="4" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lucide="using:Lucide.Avalonia"
+             x:Class="LlamaMail.Views.Controls.ReceivedAttachmentsView"
+             x:CompileBindings="False">
+    <Border Background="{DynamicResource AppSurfaceBrush}"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="12,8">
+        <Grid RowDefinitions="Auto,Auto" RowSpacing="7">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+                <lucide:LucideIcon Kind="Paperclip" Size="14" StrokeWidth="1.8"
+                                   VerticalAlignment="Center" />
+                <TextBlock Text="Attachments" FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Attachments, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border MinWidth="230" MaxWidth="340"
+                                    Background="{DynamicResource AppCardBrush}"
+                                    BorderBrush="{DynamicResource AppBorderBrush}"
+                                    BorderThickness="1" CornerRadius="6"
+                                    Padding="10,8">
+                                <Grid ColumnDefinitions="34,*,Auto" ColumnSpacing="9">
+                                    <Border Width="32" Height="32" CornerRadius="5"
+                                            Background="{DynamicResource AppFolderIconBrush}">
+                                        <lucide:LucideIcon Kind="File" Size="16" StrokeWidth="1.7"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding FileNameDisplay}"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <TextBlock Text="{Binding ContentType}"
+                                                       Classes="muted" FontSize="10"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding SizeDisplay}"
+                                                       Classes="muted" FontSize="10" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                                VerticalAlignment="Center" Spacing="2">
+                                        <Button Width="30" Height="30" Padding="0"
+                                                Background="Transparent" BorderThickness="0"
+                                                ToolTip.Tip="Open attachment"
+                                                Click="Open_Click">
+                                            <lucide:LucideIcon Kind="Eye" Size="15" StrokeWidth="1.8" />
+                                        </Button>
+                                        <Button Width="30" Height="30" Padding="0"
+                                                Background="Transparent" BorderThickness="0"
+                                                ToolTip.Tip="Save attachment as"
+                                                Click="Save_Click">
+                                            <lucide:LucideIcon Kind="Download" Size="15" StrokeWidth="1.8" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

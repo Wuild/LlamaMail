@@ -1,0 +1,154 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:LlamaMail.Views.Controls"
+        x:Class="LlamaMail.Views.CalendarEventWindow"
+        x:CompileBindings="False"
+        Classes="llama-window"
+        Title="New event"
+        Icon="/Assets/LlamaMail.ico"
+        Width="560"
+        Height="650"
+        MinWidth="500"
+        MinHeight="590"
+        CanResize="False"
+        CanMinimize="False"
+        CanMaximize="False"
+        WindowDecorations="Full"
+        WindowStartupLocation="CenterOwner">
+    <Grid RowDefinitions="*,Auto" ClipToBounds="True">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12"
+                        Margin="24,20"
+                        HorizontalAlignment="Stretch">
+                <TextBlock Text="Account" />
+                <ComboBox x:Name="AccountSelect"
+                          Classes="form-control fill"
+                          Height="54"
+                          ItemsSource="{Binding Accounts}"
+                          SelectedItem="{Binding SelectedAccount, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="32,*">
+                                <Border Width="28" Height="28" CornerRadius="5"
+                                        Background="{Binding AvatarColor}">
+                                    <TextBlock Text="{Binding Initials}"
+                                               Foreground="{Binding AvatarForeground}"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DisplayLabel}"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Email}"
+                                               Classes="muted"
+                                               FontSize="10"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="Title" Margin="0,6,0,0" />
+                <TextBox x:Name="SummaryBox" Classes="form-control"
+                         Height="42" PlaceholderText="Event title" />
+                <TextBlock Text="Start" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"
+                      HorizontalAlignment="Stretch" ClipToBounds="True">
+                    <Grid>
+                        <CalendarDatePicker x:Name="StartDatePicker"
+                                            Classes="form-control"
+                                            MinWidth="0" Height="42"
+                                            HorizontalAlignment="Stretch" />
+                        <Button Width="36" Height="40"
+                                Padding="0" Margin="0,1,1,1"
+                                HorizontalAlignment="Right"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Click="OpenStartDatePicker_Click"
+                                ToolTip.Tip="Choose start date">
+                            <LucideIcon Kind="CalendarDays" Size="15"
+                                        StrokeWidth="1.8" />
+                        </Button>
+                    </Grid>
+                    <ComboBox x:Name="StartTimeSelect"
+                              Grid.Column="1"
+                              Classes="form-control fill time-select"
+                              Width="180" MinWidth="0" Height="42"
+                              ItemsSource="{Binding TimeOptions}"
+                              SelectedItem="{Binding SelectedStartTime, Mode=TwoWay}"
+                              IsVisible="{Binding !#AllDayBox.IsChecked}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Display}"
+                                           VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+                <TextBlock Text="End" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"
+                      HorizontalAlignment="Stretch" ClipToBounds="True">
+                    <Grid>
+                        <CalendarDatePicker x:Name="EndDatePicker"
+                                            Classes="form-control"
+                                            MinWidth="0" Height="42"
+                                            HorizontalAlignment="Stretch" />
+                        <Button Width="36" Height="40"
+                                Padding="0" Margin="0,1,1,1"
+                                HorizontalAlignment="Right"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Click="OpenEndDatePicker_Click"
+                                ToolTip.Tip="Choose end date">
+                            <LucideIcon Kind="CalendarDays" Size="15"
+                                        StrokeWidth="1.8" />
+                        </Button>
+                    </Grid>
+                    <ComboBox x:Name="EndTimeSelect"
+                              Grid.Column="1"
+                              Classes="form-control fill time-select"
+                              Width="180" MinWidth="0" Height="42"
+                              ItemsSource="{Binding TimeOptions}"
+                              SelectedItem="{Binding SelectedEndTime, Mode=TwoWay}"
+                              IsVisible="{Binding !#AllDayBox.IsChecked}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Display}"
+                                           VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+                <CheckBox x:Name="AllDayBox" Content="All-day event" />
+                <TextBlock Text="Location" />
+                <TextBox x:Name="LocationBox" Classes="form-control"
+                         Height="42" PlaceholderText="Optional location" />
+                <TextBlock Text="Description" />
+                <TextBox x:Name="DescriptionBox" Classes="form-control"
+                         AcceptsReturn="True" TextWrapping="Wrap"
+                         MinHeight="110" VerticalContentAlignment="Top"
+                         Padding="10,8" />
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="1"
+                Background="{DynamicResource AppCardBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="18,12">
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Cancel" MinWidth="90"
+                        IsCancel="True" Click="Cancel_Click" />
+                <Button x:Name="SaveButton"
+                        Classes="primary" Content="Create event"
+                        MinWidth="120" IsDefault="True" Click="Create_Click" />
+            </StackPanel>
+        </Border>
+        <controls:FormToast x:Name="ValidationToast"
+                            Grid.RowSpan="2" />
+    </Grid>
+</Window>

@@ -1,0 +1,112 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:LlamaMail.Views.Controls"
+        xmlns:lucide="using:Lucide.Avalonia"
+        x:Class="LlamaMail.Views.MessageWindow"
+        x:CompileBindings="False"
+        Classes="llama-window"
+        Title="Message"
+        Icon="/Assets/LlamaMail.ico"
+        Width="980"
+        Height="760"
+        MinWidth="640"
+        MinHeight="480"
+        WindowDecorations="Full"
+        WindowStartupLocation="CenterOwner">
+  <Grid>
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Background="{DynamicResource AppPanelBrush}">
+        <Border Background="{DynamicResource AppPanelBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,0,0,1">
+            <WrapPanel Margin="10,6">
+                <Button Classes="primary" Padding="10,6" Click="Reply_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <lucide:LucideIcon Kind="Reply" Size="14" StrokeWidth="1.8" Foreground="White" />
+                        <TextBlock Text="Reply" />
+                    </StackPanel>
+                </Button>
+                <Button Tag="reply-all" Margin="5,0,0,0" Background="Transparent"
+                        BorderThickness="0" Click="Reply_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <lucide:LucideIcon Kind="ReplyAll" Size="14" StrokeWidth="1.8" />
+                        <TextBlock Text="Reply all" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="5,0,0,0" Background="Transparent"
+                        BorderThickness="0" Click="Forward_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <lucide:LucideIcon Kind="Forward" Size="14" StrokeWidth="1.8" />
+                        <TextBlock Text="Forward" />
+                    </StackPanel>
+                </Button>
+                <Border Width="1" Margin="8,3"
+                        Background="{DynamicResource AppBorderBrush}" />
+                <Button Background="Transparent" BorderThickness="0" Click="Print_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <lucide:LucideIcon Kind="Printer" Size="14" StrokeWidth="1.8" />
+                        <TextBlock Text="Print" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="5,0,0,0" Background="Transparent"
+                        BorderThickness="0" Click="ViewSource_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <lucide:LucideIcon Kind="FileText" Size="14" StrokeWidth="1.8" />
+                        <TextBlock Text="View source" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="5,0,0,0" Background="Transparent"
+                        BorderThickness="0" Click="Archive_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <lucide:LucideIcon Kind="Archive" Size="14" StrokeWidth="1.8" />
+                        <TextBlock Text="Archive" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="5,0,0,0" Background="Transparent"
+                        BorderThickness="0" Foreground="#EF4444" Click="Delete_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <lucide:LucideIcon Kind="Trash2" Size="14" StrokeWidth="1.8"
+                                           Foreground="#EF4444" />
+                        <TextBlock Text="Delete" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+        </Border>
+        <Border Grid.Row="1" Padding="20,16" Background="{DynamicResource AppSurfaceBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
+            <StackPanel Spacing="5">
+                <TextBlock x:Name="SubjectText" FontSize="21" FontWeight="SemiBold" />
+                <TextBlock x:Name="FromText" Foreground="{DynamicResource AppTextBrush}" />
+                <TextBlock x:Name="ToText" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" />
+                <TextBlock x:Name="DateText" Foreground="{DynamicResource AppMutedBrush}" FontSize="12" />
+            </StackPanel>
+        </Border>
+        <Border x:Name="RemoteContentNotice" Grid.Row="2" IsVisible="False"
+                Padding="14,9" Background="#FFF4D6" BorderBrush="#E6C76A"
+                BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <TextBlock Text="Remote images were blocked to protect your privacy."
+                           Foreground="#5A4612" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Load images" Click="LoadImages_Click" />
+                <Button Grid.Column="2" Content="Always allow sender" Click="AllowSender_Click" />
+            </Grid>
+        </Border>
+        <controls:ReceivedAttachmentsView x:Name="AttachmentsView"
+                                          Grid.Row="3"
+                                          IsVisible="False" />
+        <Grid Grid.Row="4" Background="#FFFFFF" ClipToBounds="True">
+            <controls:NativeHtmlMessageView x:Name="HtmlView" IsVisible="False"
+                                            Margin="0"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch" />
+            <ScrollViewer x:Name="TextScroller" Padding="0" Margin="0"
+                          Background="#FFFFFF"
+                          HorizontalContentAlignment="Stretch">
+                <Border Background="#FFFFFF" Padding="14,12">
+                    <SelectableTextBlock x:Name="BodyText" Foreground="#111111"
+                                         TextWrapping="Wrap" LineHeight="21" />
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+  </Grid>
+</Window>

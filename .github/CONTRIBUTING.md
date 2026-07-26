@@ -2,27 +2,37 @@
 
 Thanks for your interest in contributing to LlamaMail.
 
-## Development Setup
+## Development setup
 
-1. Clone the repo
-2. Install dependencies:
-   npm install
-3. Start dev mode:
-   npm run dev
+1. Install the .NET 10 SDK.
+2. Restore the solution:
+
+   ```shell
+   dotnet restore LlamaMail.sln
+   ```
+
+3. Run the platform-appropriate Rider configuration, or build from the command
+   line:
+
+   ```shell
+   dotnet build LlamaMail.sln
+   ```
+
+See [`docs/DEVELOPMENT.md`](../docs/DEVELOPMENT.md) for platform prerequisites,
+packaging, and release details.
 
 ## Guidelines
 
-- Keep pull requests focused and small.
-- Follow existing code style.
-- Test changes before submitting.
+- Keep pull requests focused.
+- Follow the existing C# and Avalonia conventions.
+- Add or update tests when behavior changes.
+- Build both the Windows and portable targets when changing shared UI.
 - Be respectful in discussions.
 
-## Areas to Help With
+## Areas to help with
 
-- UI/UX improvements
-- Linux packaging
-- OAuth providers
-- IMAP/SMTP reliability
-- Accessibility
-- Performance
+- UI and accessibility improvements
+- Linux and macOS packaging
+- IMAP, SMTP, CardDAV, and CalDAV reliability
+- Performance and memory usage
 - Documentation

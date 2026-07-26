@@ -1,8 +1,8 @@
 ## Summary
 
-Describe what this PR changes.
+Describe what this pull request changes.
 
-## Type of Change
+## Type of change
 
 - [ ] Bug fix
 - [ ] New feature
@@ -10,18 +10,13 @@ Describe what this PR changes.
 - [ ] Documentation
 - [ ] Security improvement
 
-## Validation (Required)
+## Validation
 
-- [ ] `npm run build` completed successfully on this branch.
-- [ ] `npm run check:architecture` completed successfully on this branch.
-- [ ] `npm run test:unit` completed successfully on this branch.
-
-## Risk Review
-
-- [ ] Preload IPC surface unchanged or intentionally updated with matching main/renderer contracts.
-- [ ] Security posture preserved (`contextIsolation: true`, `nodeIntegration: false`, no direct renderer Node access).
-- [ ] Any retained raw SQL is explicitly justified in code comments.
+- [ ] `dotnet build LlamaMail.sln` completed successfully.
+- [ ] `dotnet test tests/LlamaMail.Tests/LlamaMail.Tests.csproj` completed successfully.
+- [ ] Shared UI changes were checked against Windows and portable targets.
+- [ ] Relevant packaging or installer changes were checked.
 
 ## Notes
 
-- Follow-up work / known limitations:
+- Follow-up work or known limitations:

@@ -1,146 +1,129 @@
-![LlamaMail Banner](./screenshots/banner.png)
+# LlamaMail Native
 
-# LlamaMail
+LlamaMail is being ported from Electron/React to a fully native C# desktop
+application built with Avalonia. It deliberately uses the operating system's
+window frames and caption controls. Email bodies and the composer use
+Avalonia's cross-platform `NativeWebView`.
+The application uses native operating-system titlebars, frames, and caption
+buttons.
 
-LlamaMail is a modern, offline-first desktop mail client built with Electron, React, TypeScript, Tailwind CSS, and SQLite (better-sqlite3 + Drizzle ORM).
+## Implemented
 
-## Screenshots
+- Native LlamaMail shell matching the three-pane Electron layout
+- Original LlamaMail application artwork, native tray icon/menu, and
+  close-to-tray lifecycle
+- Electron-style first-run onboarding and three-step provider/account wizard
+- Expanded multi-account folder tree, dense top-table message list, action bar,
+  compact message header, and native message reader
+- Multiple IMAP/SMTP and POP3/SMTP accounts with standards-based
+  autoconfiguration and manual server fallback
+- Credential verification before an account is saved
+- Passwords stored in the operating system keyring; non-secret account settings
+  stored in SQLite
+- IMAP folder discovery and synchronization, plus Inbox-only POP3 synchronization
+- Offline folder and message list cache
+- Lazy message-body download, local caching, and read-state updates
+- Local contacts plus optional CardDAV discovery and synchronization
+- Contact search and a native new-contact dialog
+- Plain-text composition, reply/forward addressing, and SMTP sending
+- Local mailbox search plus archive and move-to-trash actions
 
-![LlamaMail Mail View](./screenshots/email-dark.png)![LlamaMail Compose View](./screenshots/compose-dark.png)
+## Current migration boundaries
 
-## Highlights
+- Rich-text composition, inline images, signatures, drafts, and attachments are
+  deferred. Plain-text SMTP composition and sending are functional.
+- HTML email is converted to safe plain text for the native reader. There is no
+  embedded browser renderer.
+- Account authentication currently supports passwords and app passwords.
+  OAuth for Microsoft and Google is a later migration slice.
+- CardDAV currently supports Basic authentication and pull synchronization.
+- Calendar, cloud files, account settings pages, table customization, and the
+  Electron context-menu surface are not ported yet.
 
-- Multi-account IMAP/SMTP support
-- Fast local caching and offline-first message browsing
-- Threaded message view and rich message reader
-- Compose, reply, reply-all, forward, and attachments
-- Optimistic actions: read/unread, flag, move, archive, delete
-- Local search across folders and messages
-- Contacts and calendar (DAV) integration
-- Cloud provider integrations
-- Developer diagnostics and debug console
+## Visual comparison mode
 
-## Tech Stack
+The Electron project includes a developer demo dataset used for screenshots.
+The native port has an equivalent opt-in dataset for visual and interaction QA:
 
-- Electron
-- React + TypeScript
-- Tailwind CSS
-- Vite
-- Zustand
-- TanStack Query
-- SQLite (`better-sqlite3`)
-- Drizzle ORM + drizzle-kit
+```powershell
+$env:LLAMAMAIL_DEMO = "1"
+# Windows
+dotnet run --project src/LlamaMail/LlamaMail.csproj -f net10.0-windows
 
-## Requirements
+# Linux or macOS
+dotnet run --project src/LlamaMail/LlamaMail.csproj -f net10.0
+```
 
-- Node.js 20+
-- npm 10+
+Demo accounts are removed automatically on the next normal start.
 
-## Getting Started
+## Run
 
-Install dependencies:
+The project targets .NET 10 on Windows, Linux x64/ARM64, and macOS ARM64.
+
+```powershell
+dotnet restore LlamaMail.sln
+dotnet run --project src/LlamaMail/LlamaMail.csproj
+```
+
+On Debian/Ubuntu 24.04 or newer, the release `.deb` installs LlamaMail and its
+native WebView, credential-store, notification, AppImage, and update-elevation
+dependencies automatically. Fedora/RHEL-family releases also include `.rpm`
+installers for x64 and ARM64; those use the distro-provided WebKitGTK backend.
+AppImage users can install the Debian/Ubuntu dependencies manually:
 
 ```bash
-npm install
+sudo apt install libwpewebkit-2.0-1 libsecret-1-0 libnotify-bin libfuse2t64 pkexec
 ```
 
-Run the app in development mode:
+`libsecret` connects account passwords to the desktop keyring, and
+`libnotify-bin` supplies desktop notifications.
 
-```bash
-npm run dev
+Self-contained portable publishes can be created from any development machine:
+
+```powershell
+./scripts/publish-platform.ps1 -Runtime linux-x64
+./scripts/publish-platform.ps1 -Runtime linux-arm64
+./scripts/publish-platform.ps1 -Runtime osx-arm64
 ```
 
-## Build
+The macOS binaries can be cross-published, but the final `.app` must be signed
+and notarized on macOS.
 
-Build main, preload, and renderer:
+Tagged releases are built automatically. Pushing a semantic version tag such
+as `v0.1.1` runs tests and publishes Windows x64/ARM64 installers, Linux
+x64/ARM64 AppImages, Debian installers, and RPM installers, plus a macOS ARM64
+package to GitHub Releases. The packaged applications use those same
+per-platform release assets for full or delta automatic updates.
 
-```bash
-npm run build
+If no system SDK is installed, this workspace also supports the locally
+installed SDK:
+
+```powershell
+.\.dotnet\dotnet.exe restore LlamaMail.sln
+.\.dotnet\dotnet.exe run --project src/LlamaMail/LlamaMail.csproj -f net10.0-windows
 ```
 
-## Support
+Rider profiles, shared build/package configurations, Windows installer
+generation, and the GitHub delta-update workflow are documented in
+[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 
-If you want to support ongoing development, you can back the project on Patreon:
+Application data is stored beneath the platform's local application-data
+directory in `LlamaMail/llamamail.db`. Secrets are kept separately in the
+platform credential store.
 
-- https://patreon.com/wuild
+## Project map
 
-## Environment Overrides
+- `assets/source/` — source artwork used to generate Windows application and tray icons
+- `src/LlamaMail/Views/` — native Avalonia windows and the main mail/contact shell
+- `src/LlamaMail/ViewModels/` — UI state and orchestration
+- `src/LlamaMail/Services/` — account verification, IMAP sync, and CardDAV sync
+- `src/LlamaMail/Infrastructure/Data/` — SQLite schema and repositories
+- `src/LlamaMail/Infrastructure/Security/` — platform credential-store integration
+- `src/LlamaMail/Infrastructure/Background/` — bounded worker execution and cancellation
+- `src/LlamaMail/Models/` — account, folder, message, body, attachment, and contact records
+- `src/LlamaMail/RichText/` — deferred native composition document model; not currently wired
+  into the UI
 
-You can create a local `.env` file in the project root to override runtime settings.
-
-Example:
-
-```bash
-cp .env.example .env
-```
-
-OAuth/Auth server defaults to `https://llama.voracious.se` and can be overridden with:
-
-```bash
-LLAMA_AUTH_SERVER_BASE_URL=https://your-auth-host.example
-```
-
-## Environment Variables
-
-LlamaMail reads `LLAMA_*` variables by default. Legacy `LUNAMAIL_*` names are still accepted as fallback.
-
-| Variable                             | Default                      | Description                                                                                                  | Legacy fallback                         |
-| ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| `LLAMA_AUTH_SERVER_BASE_URL`         | `https://llama.voracious.se` | Base URL for OAuth/Auth server (`/api/auth/start`, `/exchange`, `/refresh`, etc.).                           | `LUNAMAIL_AUTH_SERVER_BASE_URL`         |
-| `LLAMA_AUTH_SERVER_TIMEOUT_MS`       | `8000`                       | Timeout in ms for auth server HTTP requests.                                                                 | `LUNAMAIL_AUTH_SERVER_TIMEOUT_MS`       |
-| `LLAMA_AUTH_SERVER_MAX_RETRIES`      | `1`                          | Retry count for auth server HTTP requests.                                                                   | `LUNAMAIL_AUTH_SERVER_MAX_RETRIES`      |
-| `LLAMA_ENV_FILE`                     | unset                        | Absolute path to a `.env` file to load explicitly at runtime.                                                | `LUNAMAIL_ENV_FILE`                     |
-| `LLAMA_DB_PATH`                      | unset                        | Override SQLite DB path (otherwise uses Electron `userData/llamamail.db`).                                   | `LUNAMAIL_DB_PATH`                      |
-| `LLAMA_ALLOW_MULTI_INSTANCE`         | `0`                          | Set to `1` to bypass single-instance lock (debug/dev only).                                                  | `LUNAMAIL_ALLOW_MULTI_INSTANCE`         |
-| `LLAMA_ALLOW_STANDALONE_CLOUD_OAUTH` | `0`                          | Set to `1` to enable standalone cloud OAuth flow (`link-cloud-oauth`). Default enforces account-token reuse. | `LUNAMAIL_ALLOW_STANDALONE_CLOUD_OAUTH` |
-
-## Package
-
-Linux:
-
-```bash
-npm run build:linux
-```
-
-Windows:
-
-```bash
-npm run build:win
-```
-
-macOS:
-
-```bash
-npm run build:mac
-```
-
-Additional packaging notes are in [docs/PACKAGING.md](./docs/PACKAGING.md).
-
-## Quality Checks
-
-```bash
-npm run test:unit
-npm run build
-```
-
-## Project Layout
-
-```text
-src/
-  main/
-  preload/
-  renderer/
-    entrypoints/
-    components/
-    features/
-    hooks/
-    layouts/
-    lib/
-    pages/
-```
-
-For architecture and agent conventions, see [AGENTS.md](./AGENTS.md).
-
-## License
-
-ISC. See [LICENSE](./LICENSE).
+The required worker/UI boundary is documented in
+[`docs/THREADING.md`](docs/THREADING.md). New IMAP, SMTP, CardDAV, CalDAV, and
+database workflows must use that boundary.

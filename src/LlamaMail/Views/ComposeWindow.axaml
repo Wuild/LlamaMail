@@ -1,0 +1,511 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:LlamaMail.Models"
+        xmlns:controls="using:LlamaMail.Views.Controls"
+        x:Class="LlamaMail.Views.ComposeWindow"
+        x:Name="ComposeRoot"
+        x:CompileBindings="False"
+        Classes="llama-window"
+        Title="Compose Email"
+        Icon="/Assets/LlamaMail.ico"
+        Width="980"
+        Height="720"
+        MinWidth="720"
+        MinHeight="540"
+        WindowDecorations="Full"
+        WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <SolidColorBrush x:Key="TitleBarSeparatorBrush" Color="Transparent" />
+    </Window.Resources>
+    <Window.Styles>
+        <Style Selector="Button.editor-tool">
+            <Setter Property="Margin" Value="0,0,3,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="Button.editor-tool:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        </Style>
+        <Style Selector="Button.editor-tool.active">
+            <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+            <Setter Property="Foreground" Value="#4D86BE" />
+        </Style>
+        <Style Selector="Button.emoji-category">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.emoji-category.active">
+            <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+        </Style>
+        <Style Selector="Button.compose-command">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.compose-command.compact">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </Window.Styles>
+    <Grid DragDrop.AllowDrop="True"
+          DragDrop.DragOver="Compose_DragOver"
+          DragDrop.DragLeave="Compose_DragLeave"
+          DragDrop.Drop="Compose_Drop">
+      <Grid RowDefinitions="56,Auto,Auto,*,Auto,30"
+            Background="{DynamicResource AppPanelBrush}">
+        <Border Grid.Row="0"
+                Background="{DynamicResource TitleBarBackgroundBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid Margin="12,6"
+                  ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                <Button Grid.Column="4"
+                        Classes="primary compose-command"
+                        IsDefault="True"
+                        Click="Send_Click"
+                        Margin="7,0,0,0"
+                        Padding="15,0">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <LucideIcon Kind="SendHorizontal"
+                                    Size="15"
+                                    StrokeWidth="1.9"
+                                    Foreground="White" />
+                        <TextBlock Text="Send" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="3"
+                        Classes="compose-command"
+                        Margin="7,0,0,0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="AddAttachments_Click"
+                        ToolTip.Tip="Attach files">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <LucideIcon Kind="Paperclip"
+                                    Size="15"
+                                    StrokeWidth="1.8" />
+                        <TextBlock Text="Attach" />
+                    </StackPanel>
+                </Button>
+                <ComboBox x:Name="FromBox"
+                          Grid.Column="0"
+                          Width="320"
+                          Height="40"
+                          Padding="7,2,0,2"
+                          ItemsSource="{Binding Accounts}"
+                          SelectedItem="{Binding SelectedAccount}"
+                          SelectionChanged="FromBox_SelectionChanged"
+                          ToolTip.Tip="Sending account">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:MailAccount">
+                            <Grid ColumnDefinitions="32,*" MinWidth="275">
+                                <Border Width="26" Height="26"
+                                        CornerRadius="6"
+                                        Background="{Binding AvatarColor}">
+                                    <TextBlock Text="{Binding Initials}"
+                                               Foreground="{Binding AvatarForeground}"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1"
+                                            Margin="7,0"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DisplayLabel}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Email}"
+                                               Classes="muted"
+                                               FontSize="10"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Border Grid.Column="1" />
+                <Button x:Name="DiscardDraftButton"
+                        Grid.Column="2"
+                        Classes="compose-command"
+                        IsVisible="False"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#D85661"
+                        Click="Cancel_Click"
+                        ToolTip.Tip="Discard message">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <LucideIcon Kind="Trash2"
+                                    Size="15"
+                                    StrokeWidth="1.8"
+                                    Foreground="#D85661" />
+                        <TextBlock Text="Discard" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="20,14" Spacing="9">
+            <Grid>
+                <StackPanel Spacing="5">
+                    <TextBlock Text="To" Classes="label" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <controls:RecipientInput x:Name="ToInput"
+                                                 Classes="recipient-group-left"
+                                                 MinHeight="48"
+                                                 VerticalAlignment="Top"
+                                                 Placeholder="name@example.com" />
+                        <Button x:Name="CcBccToggleButton"
+                                Grid.Column="1"
+                                Classes="recipient-group-right"
+                                Height="48"
+                                MinWidth="72"
+                                Padding="10,0"
+                                CornerRadius="0,6,6,0"
+                                BorderThickness="1"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                ClickMode="Press"
+                                Content="Cc/Bcc"
+                                Click="CcBccToggle_Click" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+            <Grid x:Name="CcBccPanel"
+                  IsVisible="False"
+                  ColumnDefinitions="*,*"
+                  ColumnSpacing="10">
+                <StackPanel Grid.Column="0" Spacing="5">
+                    <TextBlock Text="Cc" Classes="label" />
+                    <controls:RecipientInput x:Name="CcInput"
+                                             MinHeight="38"
+                                             Placeholder="Optional" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="5">
+                    <TextBlock Text="Bcc" Classes="label" />
+                    <controls:RecipientInput x:Name="BccInput"
+                                             MinHeight="38"
+                                             Placeholder="Optional" />
+                </StackPanel>
+            </Grid>
+            <StackPanel Spacing="5">
+                <TextBlock Text="Subject" Classes="label" />
+                <TextBox x:Name="SubjectBox" Height="42" />
+            </StackPanel>
+        </StackPanel>
+
+        <Border Grid.Row="2"
+                Background="{DynamicResource AppCardBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,1">
+            <Grid Margin="12,7" ColumnDefinitions="*,Auto">
+              <WrapPanel x:Name="FormattingToolbar">
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Bold (Ctrl+B)" Tag="bold" Click="Format_Click">
+                    <LucideIcon Kind="Bold" Size="16" StrokeWidth="2" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Italic (Ctrl+I)" Tag="italic" Click="Format_Click">
+                    <LucideIcon Kind="Italic" Size="16" StrokeWidth="2" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Underline (Ctrl+U)" Tag="underline" Click="Format_Click">
+                    <LucideIcon Kind="Underline" Size="16" StrokeWidth="2" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Strikethrough" Tag="strike" Click="Format_Click">
+                    <LucideIcon Kind="Strikethrough" Size="16" StrokeWidth="2" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Highlight" Tag="highlight" Click="Format_Click">
+                    <LucideIcon Kind="Highlighter" Size="16" StrokeWidth="1.8" />
+                </Button>
+                <Button x:Name="TextColorButton"
+                        Classes="editor-tool"
+                        Width="34"
+                        Height="32"
+                        Padding="0"
+                        ToolTip.Tip="Text color"
+                        Click="TextColor_Click">
+                    <LucideIcon Kind="Palette" Size="16" StrokeWidth="1.8" />
+                </Button>
+                <Popup x:Name="TextColorPopup"
+                       PlacementTarget="{Binding #TextColorButton}"
+                       Placement="Bottom"
+                       IsLightDismissEnabled="True"
+                       ShouldUseOverlayLayer="False"
+                       TakesFocusFromNativeControl="False"
+                       Topmost="True">
+                    <Border Classes="recipient-suggestions"
+                            Margin="0,4,0,0"
+                            Padding="10">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Text color"
+                                       FontSize="12"
+                                       FontWeight="SemiBold" />
+                            <WrapPanel x:Name="TextColorPanel" Width="216" />
+                        </StackPanel>
+                    </Border>
+                </Popup>
+                <Border Width="1" Background="{DynamicResource AppBorderBrush}" Margin="4,1" />
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Heading 1" Tag="h1" Click="Format_Click">
+                    <LucideIcon Kind="Heading1" Size="16" StrokeWidth="1.9" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Heading 2" Tag="h2" Click="Format_Click">
+                    <LucideIcon Kind="Heading2" Size="16" StrokeWidth="1.9" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Quote" Tag="quote" Click="Format_Click">
+                    <LucideIcon Kind="MessageSquareQuote" Size="16" StrokeWidth="1.8" />
+                </Button>
+                <Border Width="1" Background="{DynamicResource AppBorderBrush}" Margin="4,1" />
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Bulleted list" Tag="bullet" Click="Format_Click">
+                    <LucideIcon Kind="List" Size="16" StrokeWidth="1.9" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Numbered list" Tag="numbered" Click="Format_Click">
+                    <LucideIcon Kind="ListOrdered" Size="16" StrokeWidth="1.9" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Remove list / decrease indent" Tag="removeList" Click="Format_Click">
+                    <LucideIcon Kind="ListX" Size="16" StrokeWidth="1.9" />
+                </Button>
+                <Border Width="1" Background="{DynamicResource AppBorderBrush}" Margin="4,1" />
+                <Button x:Name="EmojiButton"
+                        Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Emoji" Click="Emoji_Click">
+                    <LucideIcon Kind="Smile" Size="16" StrokeWidth="1.8" />
+                </Button>
+                <Popup x:Name="EmojiPopup"
+                       PlacementTarget="{Binding #EmojiButton}"
+                       Placement="Bottom"
+                       IsLightDismissEnabled="True"
+                       ShouldUseOverlayLayer="False"
+                       TakesFocusFromNativeControl="False"
+                       Topmost="True">
+                    <Border Classes="recipient-suggestions"
+                            Margin="0,4,0,0"
+                            Width="376"
+                            Padding="10">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Emoji"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="Select an emoji"
+                                           Classes="muted"
+                                           FontSize="10"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                            <ScrollViewer Grid.Row="1"
+                                          Margin="0,8,0,8"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="EmojiCategoryPanel"
+                                            Orientation="Horizontal"
+                                            Spacing="3" />
+                            </ScrollViewer>
+                            <ScrollViewer Grid.Row="2"
+                                          Height="252"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <WrapPanel x:Name="EmojiPanel" Width="336" />
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Popup>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Insert inline image" Click="InsertImage_Click">
+                    <LucideIcon Kind="ImagePlus" Size="16" StrokeWidth="1.8" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Code block" Tag="code" Click="Format_Click">
+                    <LucideIcon Kind="Code" Size="16" StrokeWidth="1.8" />
+                </Button>
+                <Button Classes="editor-tool" Width="34" Height="32" Padding="0"
+                        ToolTip.Tip="Horizontal rule" Tag="rule" Click="Format_Click">
+                    <LucideIcon Kind="SeparatorHorizontal" Size="16" StrokeWidth="1.8" />
+                </Button>
+              </WrapPanel>
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Margin="8,0,0,0">
+                  <Button Classes="editor-tool"
+                          Width="34"
+                          Height="32"
+                          Padding="0"
+                          ToolTip.Tip="Undo (Ctrl+Z)"
+                          Click="Undo_Click">
+                      <LucideIcon Kind="Undo2" Size="16" StrokeWidth="1.8" />
+                  </Button>
+                  <Button Classes="editor-tool"
+                          Width="34"
+                          Height="32"
+                          Padding="0"
+                          ToolTip.Tip="Redo (Ctrl+Y)"
+                          Click="Redo_Click">
+                      <LucideIcon Kind="Redo2" Size="16" StrokeWidth="1.8" />
+                  </Button>
+              </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border x:Name="AttachmentPanel"
+                Grid.Row="4"
+                IsVisible="False"
+                Background="{DynamicResource AppSurfaceBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,1,0,1"
+                Padding="14,10">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Attachments"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <TextBlock x:Name="AttachmentSummaryText"
+                               Grid.Column="1"
+                               Classes="muted"
+                               FontSize="11"
+                               VerticalAlignment="Center" />
+                </Grid>
+                <ScrollViewer x:Name="AttachmentItemsScroll"
+                              IsVisible="False"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Attachments}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:ComposeAttachment">
+                                <Border Classes="compose-attachment-card"
+                                        Width="270"
+                                        Margin="0,0,8,4">
+                                    <Grid ColumnDefinitions="36,*,Auto">
+                                        <Border Width="32" Height="32"
+                                                CornerRadius="6"
+                                                Background="{DynamicResource AppFolderIconBrush}">
+                                            <LucideIcon Kind="File"
+                                                        Size="16"
+                                                        StrokeWidth="1.7"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1"
+                                                    Margin="8,0"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding FileName}"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="12"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Orientation="Horizontal"
+                                                        Spacing="4">
+                                                <TextBlock Text="{Binding TypeDisplay}"
+                                                           Classes="muted"
+                                                           FontSize="10"
+                                                           MaxWidth="130"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="·"
+                                                           Classes="muted"
+                                                           FontSize="10" />
+                                                <TextBlock Text="{Binding SizeDisplay}"
+                                                           Classes="muted"
+                                                           FontSize="10" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <Border Grid.Column="2"
+                                                Classes="compose-attachment-remove"
+                                                Width="28"
+                                                Height="28"
+                                                ZIndex="10"
+                                                Background="Transparent"
+                                                Cursor="Hand"
+                                                Tag="{Binding Path}"
+                                                ToolTip.Tip="Remove attachment">
+                                            <LucideIcon Kind="X"
+                                                        Size="13"
+                                                        StrokeWidth="2"
+                                                        IsHitTestVisible="False"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <controls:HtmlComposerView Grid.Row="3" x:Name="BodyEditor"
+                                   HorizontalAlignment="Stretch"
+                                   VerticalAlignment="Stretch" />
+
+        <Border Grid.Row="5"
+                Height="30"
+                Padding="12,0"
+                Background="{DynamicResource AppCardBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border x:Name="DraftStatusBadge"
+                        IsVisible="False"
+                        Padding="7,2"
+                        CornerRadius="8"
+                        Background="{DynamicResource AppSelectedBrush}"
+                        VerticalAlignment="Center">
+                    <TextBlock x:Name="DraftStatusText"
+                               Text="Draft saved"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AppMutedBrush}" />
+                </Border>
+                <TextBlock x:Name="ComposeWordCountText"
+                           Grid.Column="2"
+                           Text="0 words"
+                           Classes="muted"
+                           FontSize="10"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+      </Grid>
+
+      <Border x:Name="AttachmentDropOverlay"
+              IsVisible="False"
+              IsHitTestVisible="False"
+              ZIndex="100"
+              Margin="18"
+              CornerRadius="10"
+              Background="#CC243243"
+              BorderBrush="#58A6E7"
+              BorderThickness="2">
+          <StackPanel HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Spacing="10">
+              <LucideIcon Kind="FileUp" Size="38" StrokeWidth="1.6"
+                          Foreground="White"
+                          HorizontalAlignment="Center" />
+              <TextBlock Text="Drop files to attach"
+                         Foreground="White"
+                         FontSize="18"
+                         FontWeight="SemiBold"
+                         HorizontalAlignment="Center" />
+          </StackPanel>
+      </Border>
+    </Grid>
+</Window>

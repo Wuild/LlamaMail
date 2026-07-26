@@ -1,0 +1,74 @@
+name: Cross-platform desktop builds
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  publish:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runtime: linux-x64
+            runner: ubuntu-latest
+          - runtime: linux-arm64
+            runner: ubuntu-latest
+          - runtime: osx-arm64
+            runner: macos-14
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore LlamaMail.sln
+
+      - name: Test portable application
+        run: dotnet test --project tests/LlamaMail.Tests/LlamaMail.Tests.csproj --no-restore --output Normal
+
+      - name: Publish self-contained application
+        shell: pwsh
+        run: |
+          ./scripts/publish-platform.ps1 `
+            -Runtime "${{ matrix.runtime }}" `
+            -Version "0.1.0"
+
+      - name: Install Linux packaging tools
+        if: startsWith(matrix.runtime, 'linux-')
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes desktop-file-utils libfuse2t64 rpm
+
+      - name: Package Linux application
+        if: startsWith(matrix.runtime, 'linux-')
+        shell: bash
+        run: |
+          chmod +x scripts/package-linux.sh
+          ./scripts/package-linux.sh "${{ matrix.runtime }}" "0.1.0"
+
+      - name: Package macOS application bundle
+        if: matrix.runtime == 'osx-arm64'
+        shell: bash
+        run: |
+          chmod +x scripts/package-macos.sh
+          ./scripts/package-macos.sh \
+            "artifacts/publish/osx-arm64/0.1.0" \
+            "0.1.0" \
+            "artifacts/releases/osx-arm64"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: LlamaMail-${{ matrix.runtime }}
+          path: artifacts/releases/${{ matrix.runtime }}/*
+          if-no-files-found: error

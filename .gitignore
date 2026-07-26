@@ -1,24 +1,21 @@
-# Project exclude paths
-# General
-node_modules/
-dist/
+bin/
+obj/
+.codex-build/
+.agents/
+.tools/
+TestResults/
+.idea/
+.vs/
+.dotnet/
+.dotnet-home/
+*.user
+*.suo
 *.log
 .env
 .env.local
 .env.*
 !.env.example
-
-# Build artifacts
-build/
-
-# IDEs and Editors
-.vscode/
-.idea/
-.tmp/
-*.sublime-project
-*.sublime-workspace
-*.atom
-
-# OS generated files
 .DS_Store
 Thumbs.db
+artifacts/
+Releases/

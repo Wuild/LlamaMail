@@ -1,0 +1,246 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:LlamaMail.Views.Controls"
+        x:Class="LlamaMail.Views.NewContactWindow"
+        x:CompileBindings="False"
+        Classes="llama-window"
+        Title="New contact"
+        Icon="/Assets/LlamaMail.ico"
+        Width="620"
+        Height="720"
+        MinWidth="520"
+        MinHeight="560"
+        CanResize="True"
+        CanMinimize="False"
+        CanMaximize="False"
+        WindowDecorations="Full"
+        WindowStartupLocation="CenterOwner">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Grid.Row="0"
+                Background="{DynamicResource AppCardBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="22,16">
+            <StackPanel>
+                <TextBlock x:Name="HeadingText"
+                           Text="New contact"
+                           FontSize="22"
+                           FontWeight="Bold" />
+                <TextBlock x:Name="DescriptionText"
+                           Text="Add this person to the selected address book."
+                           Classes="muted" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20" Spacing="18">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Full name" Classes="label" />
+                        <TextBox x:Name="FullNameBox"
+                                 Classes="form-control"
+                                 PlaceholderText="Alex Rivera" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="Organization" Classes="label" />
+                        <TextBox x:Name="OrganizationBox"
+                                 Classes="form-control"
+                                 PlaceholderText="Company or organization" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Job title" Classes="label" />
+                        <TextBox x:Name="TitleBox"
+                                 Classes="form-control"
+                                 PlaceholderText="Role or title" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="Notes" Classes="label" />
+                        <TextBox x:Name="NoteBox"
+                                 Classes="form-control"
+                                 PlaceholderText="Optional note" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Email addresses"
+                                   Classes="label"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Padding="8,4"
+                                Click="AddEmail_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <LucideIcon Kind="Plus" Size="13" />
+                                <TextBlock Text="Add email" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <ItemsControl x:Name="EmailList"
+                                  ItemsSource="{Binding EmailEntries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="7"
+                                      Margin="0,0,0,7">
+                                    <TextBox Classes="form-control"
+                                             Text="{Binding Value, Mode=TwoWay,
+                                                            UpdateSourceTrigger=PropertyChanged}"
+                                             PlaceholderText="alex@example.com" />
+                                    <Button Grid.Column="1"
+                                            Width="38"
+                                            Height="38"
+                                            Padding="0"
+                                            Click="RemoveEmail_Click"
+                                            ToolTip.Tip="Remove email address">
+                                        <LucideIcon Kind="Trash2" Size="14" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Phone numbers"
+                                   Classes="label"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Padding="8,4"
+                                Click="AddPhone_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <LucideIcon Kind="Plus" Size="13" />
+                                <TextBlock Text="Add phone" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding PhoneEntries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="7"
+                                      Margin="0,0,0,7">
+                                    <TextBox Classes="form-control"
+                                             Text="{Binding Value, Mode=TwoWay,
+                                                            UpdateSourceTrigger=PropertyChanged}"
+                                             PlaceholderText="+46 70 123 45 67" />
+                                    <Button Grid.Column="1"
+                                            Width="38"
+                                            Height="38"
+                                            Padding="0"
+                                            Click="RemovePhone_Click"
+                                            ToolTip.Tip="Remove phone number">
+                                        <LucideIcon Kind="Trash2" Size="14" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Postal addresses"
+                                   Classes="label"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Padding="8,4"
+                                Click="AddAddress_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <LucideIcon Kind="Plus" Size="13" />
+                                <TextBlock Text="Add address" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding AddressEntries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="7"
+                                      Margin="0,0,0,7">
+                                    <TextBox Classes="form-control"
+                                             Text="{Binding Value, Mode=TwoWay,
+                                                            UpdateSourceTrigger=PropertyChanged}"
+                                             PlaceholderText="Street, city, postal code, country" />
+                                    <Button Grid.Column="1"
+                                            Width="38"
+                                            Height="38"
+                                            Padding="0"
+                                            Click="RemoveAddress_Click"
+                                            ToolTip.Tip="Remove postal address">
+                                        <LucideIcon Kind="Trash2" Size="14" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Websites"
+                                   Classes="label"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Padding="8,4"
+                                Click="AddWebsite_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <LucideIcon Kind="Plus" Size="13" />
+                                <TextBlock Text="Add website" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding WebsiteEntries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="7"
+                                      Margin="0,0,0,7">
+                                    <TextBox Classes="form-control"
+                                             Text="{Binding Value, Mode=TwoWay,
+                                                            UpdateSourceTrigger=PropertyChanged}"
+                                             PlaceholderText="https://example.com" />
+                                    <Button Grid.Column="1"
+                                            Width="38"
+                                            Height="38"
+                                            Padding="0"
+                                            Click="RemoveWebsite_Click"
+                                            ToolTip.Tip="Remove website">
+                                        <LucideIcon Kind="Trash2" Size="14" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2"
+                Background="{DynamicResource AppCardBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="18,12">
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="8">
+                <Button Content="Cancel"
+                        IsCancel="True"
+                        Click="Cancel_Click" />
+                <Button x:Name="SubmitButton"
+                        Classes="primary"
+                        Content="Add contact"
+                        VerticalContentAlignment="Center"
+                        IsDefault="True"
+                        Click="Add_Click" />
+            </StackPanel>
+        </Border>
+        <controls:FormToast x:Name="ValidationToast"
+                            Grid.RowSpan="3" />
+    </Grid>
+</Window>

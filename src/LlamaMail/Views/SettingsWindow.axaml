@@ -1,0 +1,460 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lucide="using:Lucide.Avalonia"
+        xmlns:controls="using:LlamaMail.Views.Controls"
+        x:Class="LlamaMail.Views.SettingsWindow"
+        x:CompileBindings="False"
+        Classes="llama-window"
+        Title="LlamaMail Settings"
+        Icon="/Assets/LlamaMail.ico"
+        Width="1120" Height="780" MinWidth="840" MinHeight="580"
+        WindowDecorations="Full"
+        WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Thickness x:Key="TitleBarSeparatorMargin">250,0,0,0</Thickness>
+    </Window.Resources>
+    <Window.Styles>
+        <Style Selector="Button.signature-editor-tool">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,3,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="Button.signature-editor-tool:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        </Style>
+        <Style Selector="Button.signature-editor-tool.active">
+            <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+            <Setter Property="Foreground" Value="#4D86BE" />
+        </Style>
+    </Window.Styles>
+
+    <Grid>
+      <Grid ColumnDefinitions="250,*" Background="{DynamicResource AppSurfaceBrush}">
+        <Border Background="{DynamicResource AppRailBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,1,0"
+                Padding="14">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <StackPanel>
+                    <Button Classes="settings-nav"
+                            Classes.active="{Binding IsApplicationSettings}"
+                            Content="Application"
+                            Command="{Binding ShowApplicationSettingsCommand}" />
+                    <Button Classes="settings-nav"
+                            Classes.active="{Binding IsAppearanceSettings}"
+                            Content="Appearance"
+                            Command="{Binding ShowAppearanceSettingsCommand}" />
+                    <Button Classes="settings-nav"
+                            Classes.active="{Binding IsWhitelistSettings}"
+                            Content="Remote content"
+                            Command="{Binding ShowWhitelistSettingsCommand}" />
+                    <Button Classes="settings-nav"
+                            Classes.active="{Binding IsLegalSettings}"
+                            Content="Legal"
+                            Command="{Binding ShowLegalSettingsCommand}" />
+                    <Button Classes="settings-nav"
+                            Classes.active="{Binding IsDeveloperSettings}"
+                            Content="Developer"
+                            Command="{Binding ShowDeveloperSettingsCommand}" />
+                    <TextBlock Text="ACCOUNTS" Classes="label" FontWeight="Bold" Margin="9,20,9,8" />
+                    <ItemsControl ItemsSource="{Binding AccountSettingsItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Classes="settings-nav"
+                                        Classes.active="{Binding IsActive}"
+                                        Command="{Binding #SettingsRoot.DataContext.ShowAccountSettingsCommand}"
+                                        CommandParameter="{Binding Account}">
+                                    <Grid ColumnDefinitions="30,*">
+                                        <Border Width="26" Height="26" CornerRadius="5"
+                                                Background="{Binding Account.AvatarColor}">
+                                            <TextBlock Text="{Binding Account.Initials}"
+                                                       Foreground="{Binding Account.AvatarForeground}"
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding Account.DisplayLabel}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Account.Email}" Classes="muted" FontSize="11" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="settings-nav"
+                            Margin="0,4,0,0"
+                            Click="AddAccount_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <lucide:LucideIcon Kind="Plus" Size="15" />
+                            <TextBlock Text="Add account" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <TextBlock Grid.Row="2" Text="{Binding SettingsStatus}" Classes="muted"
+                           TextWrapping="Wrap" Margin="8" />
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" HorizontalContentAlignment="Stretch">
+            <Grid x:Name="SettingsRoot" Margin="34,28,34,48"
+                  HorizontalAlignment="Stretch">
+                <StackPanel IsVisible="{Binding IsApplicationSettings}">
+                    <TextBlock Text="Application" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <Border Classes="settings-card">
+                        <StackPanel>
+                            <TextBlock Text="Updates" FontSize="16" FontWeight="SemiBold" />
+                            <Border Classes="settings-row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel><TextBlock Text="Auto update" /><TextBlock Text="Automatically check for new versions." Classes="muted" FontSize="11" /></StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsAutoUpdateEnabled, Mode=TwoWay}" />
+                                </Grid>
+                            </Border>
+                            <Button Content="Check for updates" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                    Command="{Binding CheckForUpdatesCommand}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settings-card">
+                        <StackPanel>
+                            <TextBlock Text="General" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="Language" Margin="0,12,0,5" />
+                            <ComboBox Classes="form-control" SelectedIndex="{Binding SettingsLanguageIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="System default" /><ComboBoxItem Content="English (United States)" /><ComboBoxItem Content="Svenska" />
+                            </ComboBox>
+                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Minimize to tray" /><TextBlock Text="Keep LlamaMail running in the background." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsMinimizeToTray, Mode=TwoWay}" /></Grid></Border>
+                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Show unread in titlebar" /><TextBlock Text="Include unread count in the window title." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsShowUnreadInTitleBar, Mode=TwoWay}" /></Grid></Border>
+                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Spell check" /><TextBlock Text="Check spelling while composing." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsSpellcheckEnabled, Mode=TwoWay}" /></Grid></Border>
+                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Notification sound" /><TextBlock Text="Play a sound for new mail." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsPlayNotificationSound, Mode=TwoWay}" /></Grid></Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding IsAppearanceSettings}">
+                    <TextBlock Text="Appearance" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <Border Classes="settings-card"><StackPanel><TextBlock Text="Theme" FontSize="16" FontWeight="SemiBold" /><ComboBox Classes="form-control" Margin="0,10,0,0" SelectedIndex="{Binding SettingsThemeIndex, Mode=TwoWay}"><ComboBoxItem Content="Light" /><ComboBoxItem Content="Dark" /><ComboBoxItem Content="System" /></ComboBox></StackPanel></Border>
+                    <Border Classes="settings-card">
+                        <StackPanel>
+                            <TextBlock Text="Mail view" FontSize="16" FontWeight="SemiBold" />
+                            <ComboBox Classes="form-control" Margin="0,10,0,0"
+                                      SelectedIndex="{Binding SettingsMailViewIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="Top Table" />
+                                <ComboBoxItem Content="Side List" />
+                            </ComboBox>
+                            <Border Classes="settings-row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Split mail view" />
+                                        <TextBlock Text="Show the message list and selected email together when space allows."
+                                                   Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1"
+                                                  IsChecked="{Binding SettingsSplitMailView, Mode=TwoWay}" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding IsWhitelistSettings}">
+                    <TextBlock Text="Remote Content" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <Border Classes="settings-card">
+                        <StackPanel>
+                            <Border Classes="settings-row" Margin="0"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Block remote content" /><TextBlock Text="Block external images until allowed." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsBlockRemoteContent, Mode=TwoWay}" /></Grid></Border>
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0"><TextBox Classes="form-control" PlaceholderText="example.com or sender@example.com" Text="{Binding AllowlistEntry}" /><Button Grid.Column="1" Content="Add" Margin="8,0,0,0" Command="{Binding AddAllowlistEntryCommand}" /></Grid>
+                            <ItemsControl ItemsSource="{Binding RemoteContentAllowlist}" Margin="0,10,0,0"><ItemsControl.ItemTemplate><DataTemplate><Border Classes="settings-row" Margin="0,0,0,5"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding}" /><Button Grid.Column="1" Content="×" Command="{Binding #SettingsRoot.DataContext.RemoveAllowlistEntryCommand}" CommandParameter="{Binding}" /></Grid></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding IsLegalSettings}">
+                    <TextBlock Text="Legal" FontSize="25" FontWeight="SemiBold" />
+                    <TextBlock Text="Privacy policy and terms are available from the Help menu." Classes="muted" Margin="0,8,0,0" />
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding IsDeveloperSettings}">
+                    <TextBlock Text="Developer" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <Border Classes="settings-card"><Border Classes="settings-row" Margin="0"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Developer mode" /><TextBlock Text="Enable diagnostics and test controls." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsDeveloperMode, Mode=TwoWay}" /></Grid></Border></Border>
+                    <StackPanel IsVisible="{Binding AreDeveloperToolsVisible}">
+                        <Border Classes="settings-card">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Test tools" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="Exercise notifications and background work using the same services as the application."
+                                           Classes="muted" TextWrapping="Wrap" />
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Simulate new-mail notification" />
+                                        <TextBlock Text="Chooses a random synchronized message from a random account and exercises the real click-to-open flow."
+                                                   Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="Show notification"
+                                            Command="{Binding SimulateNotificationCommand}" />
+                                    <StackPanel Grid.Row="1" Margin="0,14,16,0">
+                                        <TextBlock Text="Background worker test" />
+                                        <TextBlock Text="Runs a timed job off the UI thread and reports its worker thread." Classes="muted" FontSize="11" />
+                                    </StackPanel>
+                                    <Button Grid.Row="1" Grid.Column="1" Margin="0,14,0,0"
+                                            Content="Run background test"
+                                            Command="{Binding RunBackgroundJobTestCommand}" />
+                                    <StackPanel Grid.Row="2" Margin="0,14,16,0">
+                                        <TextBlock Text="Background email send" />
+                                        <TextBlock Text="Sends a real test email from the selected account to itself." Classes="muted" FontSize="11" />
+                                    </StackPanel>
+                                    <Button Grid.Row="2" Grid.Column="1" Margin="0,14,0,0"
+                                            Content="Send test email"
+                                            Command="{Binding SendBackgroundTestEmailCommand}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding IsAccountSettings}">
+                    <TextBlock Text="{Binding SelectedAccount.DisplayLabel}" FontSize="25" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding SelectedAccount.Email}" Classes="muted" Margin="0,4,0,16" />
+                    <Border Classes="settings-card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Profile and identity" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="The identity recipients see when you send mail."
+                                       Classes="muted" FontSize="11" />
+                            <Grid ColumnDefinitions="170,*"
+                                  RowDefinitions="Auto,Auto,Auto"
+                                  RowSpacing="9">
+                                <TextBlock Text="Display name" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="1" Classes="form-control"
+                                         Text="{Binding AccountDisplayName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Grid.Row="1" Text="Reply-To address" VerticalAlignment="Center" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Classes="form-control"
+                                         Text="{Binding AccountReplyTo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="Optional reply address" />
+                                <TextBlock Grid.Row="2" Text="Organization" VerticalAlignment="Center" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Classes="form-control"
+                                         Text="{Binding AccountOrganization, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settings-card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Signature" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="Automatically add this signature to messages sent from this account."
+                                       Classes="muted" FontSize="11" />
+                            <Border Height="250"
+                                    Background="{DynamicResource AppInputBrush}"
+                                    BorderBrush="{DynamicResource AppBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    ClipToBounds="True">
+                                <Grid RowDefinitions="Auto,*">
+                                    <Border Background="{DynamicResource AppCardBrush}"
+                                            BorderBrush="{DynamicResource AppBorderBrush}"
+                                            BorderThickness="0,0,0,1"
+                                            Padding="8,5">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <WrapPanel x:Name="SignatureFormattingToolbar">
+                                                <Button Classes="signature-editor-tool"
+                                                        Tag="bold"
+                                                        ToolTip.Tip="Bold"
+                                                        Click="SignatureFormat_Click">
+                                                    <lucide:LucideIcon Kind="Bold" Size="16" StrokeWidth="2" />
+                                                </Button>
+                                                <Button Classes="signature-editor-tool"
+                                                        Tag="italic"
+                                                        ToolTip.Tip="Italic"
+                                                        Click="SignatureFormat_Click">
+                                                    <lucide:LucideIcon Kind="Italic" Size="16" StrokeWidth="2" />
+                                                </Button>
+                                                <Button Classes="signature-editor-tool"
+                                                        Tag="underline"
+                                                        ToolTip.Tip="Underline"
+                                                        Click="SignatureFormat_Click">
+                                                    <lucide:LucideIcon Kind="Underline" Size="16" StrokeWidth="2" />
+                                                </Button>
+                                                <Button Classes="signature-editor-tool"
+                                                        Tag="strike"
+                                                        ToolTip.Tip="Strikethrough"
+                                                        Click="SignatureFormat_Click">
+                                                    <lucide:LucideIcon Kind="Strikethrough" Size="16" StrokeWidth="2" />
+                                                </Button>
+                                                <Border Width="1"
+                                                        Background="{DynamicResource AppBorderBrush}"
+                                                        Margin="4,1,7,1" />
+                                                <Button Classes="signature-editor-tool"
+                                                        Tag="bullet"
+                                                        ToolTip.Tip="Bulleted list"
+                                                        Click="SignatureFormat_Click">
+                                                    <lucide:LucideIcon Kind="List" Size="16" StrokeWidth="1.9" />
+                                                </Button>
+                                                <Button Classes="signature-editor-tool"
+                                                        Tag="numbered"
+                                                        ToolTip.Tip="Numbered list"
+                                                        Click="SignatureFormat_Click">
+                                                    <lucide:LucideIcon Kind="ListOrdered" Size="16" StrokeWidth="1.9" />
+                                                </Button>
+                                                <Button Classes="signature-editor-tool"
+                                                        Tag="quote"
+                                                        ToolTip.Tip="Quote"
+                                                        Click="SignatureFormat_Click">
+                                                    <lucide:LucideIcon Kind="MessageSquareQuote" Size="16" StrokeWidth="1.8" />
+                                                </Button>
+                                                <Border Width="1"
+                                                        Background="{DynamicResource AppBorderBrush}"
+                                                        Margin="4,1,7,1" />
+                                                <Button Classes="signature-editor-tool"
+                                                        ToolTip.Tip="Insert image"
+                                                        Click="SignatureInsertImage_Click">
+                                                    <lucide:LucideIcon Kind="ImagePlus" Size="16" StrokeWidth="1.8" />
+                                                </Button>
+                                            </WrapPanel>
+                                            <StackPanel Grid.Column="1"
+                                                        Orientation="Horizontal"
+                                                        Margin="8,0,0,0">
+                                                <Button Classes="signature-editor-tool"
+                                                        ToolTip.Tip="Undo"
+                                                        Click="SignatureUndo_Click">
+                                                    <lucide:LucideIcon Kind="Undo2" Size="16" StrokeWidth="1.8" />
+                                                </Button>
+                                                <Button Classes="signature-editor-tool"
+                                                        ToolTip.Tip="Redo"
+                                                        Click="SignatureRedo_Click">
+                                                    <lucide:LucideIcon Kind="Redo2" Size="16" StrokeWidth="1.8" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ContentControl Grid.Row="1"
+                                                    x:Name="SignatureEditorHost"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    VerticalContentAlignment="Stretch" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="Formatting is saved automatically as HTML. The signature separator is added when composing."
+                                       Classes="muted"
+                                       FontSize="11" />
+                            <Border Classes="settings-row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Attach my contact card" />
+                                        <TextBlock Text="Add a generated vCard to outgoing messages."
+                                                   Classes="muted" FontSize="11" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1"
+                                                  IsChecked="{Binding AccountAttachVCard, Mode=TwoWay}" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settings-card">
+                        <StackPanel>
+                            <TextBlock Text="Email" FontSize="16" FontWeight="SemiBold" />
+                            <Border Classes="settings-row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Enable email" />
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AccountSyncEmail, Mode=TwoWay}" />
+                                </Grid>
+                            </Border>
+                            <Grid ColumnDefinitions="*,120" Margin="0,12,0,0">
+                                <TextBox Classes="form-control" Text="{Binding AccountIncomingHost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" />
+                                <TextBox Grid.Column="1" Classes="form-control" Text="{Binding AccountIncomingPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,120" Margin="0,8,0,0">
+                                <TextBox Classes="form-control" Text="{Binding AccountSmtpHost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" />
+                                <TextBox Grid.Column="1" Classes="form-control" Text="{Binding AccountSmtpPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                            <Border Classes="settings-row" Margin="0,14,0,0">
+                                <Grid ColumnDefinitions="*,180">
+                                    <StackPanel>
+                                        <TextBlock Text="Download messages from" />
+                                        <TextBlock Text="How far back each mail synchronization searches."
+                                                   Classes="muted" FontSize="11" />
+                                    </StackPanel>
+                                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
+                                        <TextBox Classes="form-control"
+                                                 Text="{Binding AccountSyncLookbackMonths, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBlock Grid.Column="1" Text="months" Margin="8,0,0,0"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <Border Classes="settings-row">
+                                <Grid ColumnDefinitions="*,180">
+                                    <StackPanel>
+                                        <TextBlock Text="Check for new mail every" />
+                                        <TextBlock Text="The automatic synchronization interval for this account."
+                                                   Classes="muted" FontSize="11" />
+                                    </StackPanel>
+                                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
+                                        <TextBox Classes="form-control"
+                                                 Text="{Binding AccountSyncIntervalMinutes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBlock Grid.Column="1" Text="minutes" Margin="8,0,0,0"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settings-card"><StackPanel><TextBlock Text="Contacts" FontSize="16" FontWeight="SemiBold" /><Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Enable contacts" /><ToggleSwitch Grid.Column="1" IsChecked="{Binding AccountSyncContacts, Mode=TwoWay}" /></Grid></Border><TextBox Classes="form-control" Margin="0,10,0,0" Text="{Binding AccountCardDavUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" /></StackPanel></Border>
+                    <Border Classes="settings-card"><StackPanel><TextBlock Text="Calendar" FontSize="16" FontWeight="SemiBold" /><Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Enable calendar" /><ToggleSwitch Grid.Column="1" IsChecked="{Binding AccountSyncCalendar, Mode=TwoWay}" /></Grid></Border><TextBox Classes="form-control" Margin="0,10,0,0" Text="{Binding AccountCalDavUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" /></StackPanel></Border>
+                    <Border Classes="settings-card">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="Message rules" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="Filter incoming mail by sender, recipient, subject, or body and apply actions automatically."
+                                           Margin="0,5,18,0"
+                                           Classes="muted"
+                                           FontSize="11"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Content="Manage rules"
+                                    Height="38"
+                                    Padding="14,0"
+                                    VerticalAlignment="Center"
+                                    Click="ManageFilters_Click" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settings-card"
+                            BorderBrush="#70333A">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="Delete account"
+                                           FontSize="16"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="Remove this account, its credentials, and all locally synchronized data."
+                                           Margin="0,5,18,0"
+                                           Classes="muted"
+                                           FontSize="11"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Classes="danger"
+                                    MinWidth="132"
+                                    Height="38"
+                                    Padding="13,0"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Click="DeleteAccount_Click">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="7"
+                                            VerticalAlignment="Center">
+                                    <LucideIcon Kind="Trash2"
+                                                Size="14"
+                                                StrokeWidth="1.9"
+                                                Foreground="White"
+                                                VerticalAlignment="Center" />
+                                    <TextBlock Text="Delete account"
+                                               Foreground="White"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+</Window>

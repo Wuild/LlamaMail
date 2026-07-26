@@ -1,0 +1,55 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LlamaMail.Views.SendProgressNotificationWindow"
+        Width="370"
+        Height="108"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent">
+    <Border Margin="8"
+            Padding="14"
+            CornerRadius="9"
+            Background="{DynamicResource AppCardBrush}"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="1"
+            BoxShadow="0 8 24 0 #65000000">
+        <Grid ColumnDefinitions="38,*">
+            <Border Width="34"
+                    Height="34"
+                    CornerRadius="8"
+                    Background="{DynamicResource AppSelectedBrush}"
+                    VerticalAlignment="Center">
+                <LucideIcon x:Name="StatusIcon"
+                            Kind="SendHorizontal"
+                            Size="17"
+                            StrokeWidth="1.9"
+                            Foreground="#4D86BE"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+            </Border>
+            <Grid Grid.Column="1"
+                  Margin="10,0,0,0"
+                  RowDefinitions="Auto,Auto,Auto"
+                  VerticalAlignment="Center">
+                <TextBlock x:Name="TitleText"
+                           Text="Sending email…"
+                           FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="DetailText"
+                           Grid.Row="1"
+                           Classes="muted"
+                           FontSize="11"
+                           Margin="0,3,0,0"
+                           TextTrimming="CharacterEllipsis" />
+                <ProgressBar x:Name="Progress"
+                             Grid.Row="2"
+                             Height="3"
+                             Margin="0,8,0,0"
+                             IsIndeterminate="True" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

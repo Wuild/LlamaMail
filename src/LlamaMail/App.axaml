@@ -1,0 +1,743 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LlamaMail.App"
+             xmlns:local="using:LlamaMail"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             xmlns:templates="using:Avalonia.Markup.Xaml.Templates"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <Thickness x:Key="TitleBarSeparatorMargin">0</Thickness>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#21242A" />
+                    <SolidColorBrush x:Key="AppPanelBrush" Color="#1D2026" />
+                    <SolidColorBrush x:Key="AppSidebarBrush" Color="#1F2228" />
+                    <SolidColorBrush x:Key="AppRailBrush" Color="#171A1F" />
+                    <SolidColorBrush x:Key="AppCardBrush" Color="#252930" />
+                    <SolidColorBrush x:Key="AppInputBrush" Color="#2D3139" />
+                    <SolidColorBrush x:Key="AppHoverBrush" Color="#313640" />
+                    <SolidColorBrush x:Key="AppBorderBrush" Color="#3B414C" />
+                    <SolidColorBrush x:Key="AppTextBrush" Color="#F1F5F9" />
+                    <SolidColorBrush x:Key="AppControlTextBrush" Color="#E8EDF5" />
+                    <SolidColorBrush x:Key="AppMutedBrush" Color="#9CA8B8" />
+                    <SolidColorBrush x:Key="AppSelectedBrush" Color="#243243" />
+                    <SolidColorBrush x:Key="AppRailActiveBrush" Color="#4B4DB1" />
+                    <SolidColorBrush x:Key="AppMenuActiveBrush" Color="#293C50" />
+                    <SolidColorBrush x:Key="AppContextOpenBrush" Color="#354A60" />
+                    <SolidColorBrush x:Key="AppUnreadMessageBrush" Color="#222D39" />
+                    <SolidColorBrush x:Key="AppUnreadSubjectBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppFolderIconBrush" Color="#2D323B" />
+                    <SolidColorBrush x:Key="AppTreeLineBrush" Color="#3B414C" />
+                    <SolidColorBrush x:Key="AppTreeDividerBrush" Color="#353A43" />
+                    <LinearGradientBrush x:Key="OnboardingAccentBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#9B5DE8" Offset="0" />
+                        <GradientStop Color="#6C2DD8" Offset="0.58" />
+                        <GradientStop Color="#B076E9" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="OnboardingAccentMutedBrush" Color="#E7D8FB" />
+                    <SolidColorBrush x:Key="OnboardingAccentBorderBrush" Color="#D7B7FF" />
+                    <SolidColorBrush x:Key="OnboardingCardBrush" Color="#242830" />
+                    <SolidColorBrush x:Key="OnboardingCardBorderBrush" Color="#414854" />
+                    <SolidColorBrush x:Key="OnboardingControlBrush" Color="#2D323B" />
+                    <SolidColorBrush x:Key="OnboardingControlHoverBrush" Color="#363C47" />
+                    <SolidColorBrush x:Key="OnboardingToggleTrackBrush" Color="#4B5360" />
+                    <SolidColorBrush x:Key="OnboardingToggleKnobBrush" Color="#F5F7FA" />
+                    <SolidColorBrush x:Key="OnboardingProgressBrush" Color="#454C58" />
+                    <SolidColorBrush x:Key="OnboardingProgressActiveBrush" Color="#4A81B8" />
+                    <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#171A1F" />
+                    <SolidColorBrush x:Key="TitleBarSeparatorBrush" Color="#3B414C" />
+                    <SolidColorBrush x:Key="CaptionButtonBackground" Color="#313640" />
+                    <SolidColorBrush x:Key="CaptionButtonBorderBrush" Color="#3B414C" />
+                    <SolidColorBrush x:Key="CaptionButtonForeground" Color="#F1F5F9" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#252930" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#3B414C" />
+                    <SolidColorBrush x:Key="MenuFlyoutItemBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="#E8EDF5" />
+                    <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#313640" />
+                    <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="#E8EDF5" />
+                    <SolidColorBrush x:Key="MenuFlyoutSubItemChevron" Color="#9CA8B8" />
+                    <SolidColorBrush x:Key="MenuFlyoutSubItemChevronPointerOver" Color="#E8EDF5" />
+                    <Thickness x:Key="MenuFlyoutPresenterBorderThemeThickness">1</Thickness>
+                    <Thickness x:Key="MenuFlyoutPresenterThemePadding">4</Thickness>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#F5F7FA" />
+                    <SolidColorBrush x:Key="AppPanelBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppSidebarBrush" Color="#F0F3F7" />
+                    <SolidColorBrush x:Key="AppRailBrush" Color="#E7ECF2" />
+                    <SolidColorBrush x:Key="AppCardBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppInputBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppHoverBrush" Color="#E6ECF3" />
+                    <SolidColorBrush x:Key="AppBorderBrush" Color="#CBD3DD" />
+                    <SolidColorBrush x:Key="AppTextBrush" Color="#172033" />
+                    <SolidColorBrush x:Key="AppControlTextBrush" Color="#1E293B" />
+                    <SolidColorBrush x:Key="AppMutedBrush" Color="#64748B" />
+                    <SolidColorBrush x:Key="AppSelectedBrush" Color="#DCEAF7" />
+                    <SolidColorBrush x:Key="AppRailActiveBrush" Color="#CBDDF4" />
+                    <SolidColorBrush x:Key="AppMenuActiveBrush" Color="#DCEAF7" />
+                    <SolidColorBrush x:Key="AppContextOpenBrush" Color="#CDE1F3" />
+                    <SolidColorBrush x:Key="AppUnreadMessageBrush" Color="#E7F1FB" />
+                    <SolidColorBrush x:Key="AppUnreadSubjectBrush" Color="#172033" />
+                    <SolidColorBrush x:Key="AppFolderIconBrush" Color="#E1E7EF" />
+                    <SolidColorBrush x:Key="AppTreeLineBrush" Color="#AEB9C7" />
+                    <SolidColorBrush x:Key="AppTreeDividerBrush" Color="#C5CED9" />
+                    <LinearGradientBrush x:Key="OnboardingAccentBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#EEE8F8" Offset="0" />
+                        <GradientStop Color="#DDD1F0" Offset="0.58" />
+                        <GradientStop Color="#F5F0FB" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="OnboardingAccentMutedBrush" Color="#66547D" />
+                    <SolidColorBrush x:Key="OnboardingAccentBorderBrush" Color="#A88CC6" />
+                    <SolidColorBrush x:Key="OnboardingCardBrush" Color="#F1EDF7" />
+                    <SolidColorBrush x:Key="OnboardingCardBorderBrush" Color="#D5CBE2" />
+                    <SolidColorBrush x:Key="OnboardingControlBrush" Color="#E9E3F1" />
+                    <SolidColorBrush x:Key="OnboardingControlHoverBrush" Color="#DED5EA" />
+                    <SolidColorBrush x:Key="OnboardingToggleTrackBrush" Color="#BDB1CB" />
+                    <SolidColorBrush x:Key="OnboardingToggleKnobBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="OnboardingProgressBrush" Color="#D9D1E4" />
+                    <SolidColorBrush x:Key="OnboardingProgressActiveBrush" Color="#4D86BE" />
+                    <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#E7ECF2" />
+                    <SolidColorBrush x:Key="TitleBarSeparatorBrush" Color="#CBD3DD" />
+                    <SolidColorBrush x:Key="CaptionButtonBackground" Color="#DCE3EB" />
+                    <SolidColorBrush x:Key="CaptionButtonBorderBrush" Color="#CBD3DD" />
+                    <SolidColorBrush x:Key="CaptionButtonForeground" Color="#172033" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#CBD3DD" />
+                    <SolidColorBrush x:Key="MenuFlyoutItemBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="#1E293B" />
+                    <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#E6ECF3" />
+                    <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="#1E293B" />
+                    <SolidColorBrush x:Key="MenuFlyoutSubItemChevron" Color="#64748B" />
+                    <SolidColorBrush x:Key="MenuFlyoutSubItemChevronPointerOver" Color="#1E293B" />
+                    <Thickness x:Key="MenuFlyoutPresenterBorderThemeThickness">1</Thickness>
+                    <Thickness x:Key="MenuFlyoutPresenterThemePadding">4</Thickness>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <ControlTheme x:Key="LlamaMailWindowDecorations"
+                          TargetType="chrome:WindowDrawnDecorations">
+                <Setter Property="DefaultTitleBarHeight" Value="40" />
+                <Setter Property="DefaultFrameThickness" Value="1" />
+                <Setter Property="DefaultShadowThickness" Value="12" />
+                <Setter Property="Template">
+                    <templates:WindowDrawnDecorationsTemplate>
+                        <chrome:WindowDrawnDecorationsContent>
+                            <chrome:WindowDrawnDecorationsContent.Underlay>
+                                <Panel>
+                                    <Border Margin="{TemplateBinding ShadowThickness}"
+                                            Background="{DynamicResource AppSurfaceBrush}"
+                                            BorderBrush="{DynamicResource AppBorderBrush}"
+                                            BorderThickness="{TemplateBinding FrameThickness}"
+                                            BoxShadow="0 8 32 0 #50000000" />
+                                </Panel>
+                            </chrome:WindowDrawnDecorationsContent.Underlay>
+                            <chrome:WindowDrawnDecorationsContent.Overlay>
+                                <Grid Height="{TemplateBinding TitleBarHeight}"
+                                      Margin="{TemplateBinding ShadowThickness}"
+                                      VerticalAlignment="Top"
+                                      ColumnDefinitions="*,Auto"
+                                      Background="{DynamicResource TitleBarBackgroundBrush}">
+                                    <Grid Grid.Column="0"
+                                          Background="Transparent"
+                                          chrome:WindowDecorationProperties.ElementRole="TitleBar">
+                                        <StackPanel Orientation="Horizontal"
+                                                    Margin="12,0"
+                                                    Spacing="9"
+                                                    VerticalAlignment="Center">
+                                            <Image Width="18" Height="18"
+                                                   Source="/Assets/LlamaMail.ico" />
+                                            <TextBlock Text="{TemplateBinding Title}"
+                                                       Foreground="{DynamicResource CaptionButtonForeground}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                chrome:WindowDecorationProperties.ElementRole="DecorationsElement">
+                                        <Button x:Name="PART_MinimizeButton"
+                                                Classes="drawn-caption"
+                                                Width="44"
+                                                Height="40"
+                                                BorderThickness="0"
+                                                CornerRadius="0"
+                                                Padding="0"
+                                                FontSize="10"
+                                                HorizontalContentAlignment="Center"
+                                                VerticalContentAlignment="Center"
+                                                VerticalAlignment="Stretch"
+                                                Content="&#xE921;"
+                                                FontFamily="Segoe MDL2 Assets"
+                                                chrome:WindowDecorationProperties.ElementRole="MinimizeButton" />
+                                        <Button x:Name="PART_MaximizeButton"
+                                                Classes="drawn-caption"
+                                                Width="44"
+                                                Height="40"
+                                                BorderThickness="0"
+                                                CornerRadius="0"
+                                                Padding="0"
+                                                FontSize="10"
+                                                HorizontalContentAlignment="Center"
+                                                VerticalContentAlignment="Center"
+                                                VerticalAlignment="Stretch"
+                                                FontFamily="Segoe MDL2 Assets"
+                                                chrome:WindowDecorationProperties.ElementRole="MaximizeButton">
+                                            <Grid>
+                                                <TextBlock Classes="maximize-glyph"
+                                                           Text="&#xE922;"
+                                                           FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="10"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Classes="restore-glyph"
+                                                           IsVisible="False"
+                                                           Text="&#xE923;"
+                                                           FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="10"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                        <Button x:Name="PART_CloseButton"
+                                                Classes="drawn-caption close"
+                                                Width="44"
+                                                Height="40"
+                                                BorderThickness="0"
+                                                CornerRadius="0"
+                                                Padding="0"
+                                                FontSize="10"
+                                                HorizontalContentAlignment="Center"
+                                                VerticalContentAlignment="Center"
+                                                VerticalAlignment="Stretch"
+                                                Content="&#xE8BB;"
+                                                FontFamily="Segoe MDL2 Assets"
+                                                chrome:WindowDecorationProperties.ElementRole="CloseButton" />
+                                    </StackPanel>
+                                    <Border Grid.ColumnSpan="2"
+                                            Height="1"
+                                            Margin="{DynamicResource TitleBarSeparatorMargin}"
+                                            VerticalAlignment="Bottom"
+                                            Background="{DynamicResource TitleBarSeparatorBrush}"
+                                            IsHitTestVisible="False" />
+                                </Grid>
+                            </chrome:WindowDrawnDecorationsContent.Overlay>
+                        </chrome:WindowDrawnDecorationsContent>
+                    </templates:WindowDrawnDecorationsTemplate>
+                </Setter>
+                <Style Selector="^:maximized /template/ Border">
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="BoxShadow" Value="none" />
+                </Style>
+                <Style Selector="^:maximized /template/ TextBlock.maximize-glyph">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^:maximized /template/ TextBlock.restore-glyph">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^ /template/ Button#PART_MinimizeButton:disabled">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^ /template/ Button#PART_MaximizeButton:disabled">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+            </ControlTheme>
+            <ControlTheme x:Key="AccountRowButtonTheme"
+                          TargetType="Button">
+                <Setter Property="Background"
+                        Value="{DynamicResource AppCardBrush}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource AppControlTextBrush}" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource AppBorderBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="PART_AccountRowBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Background="Transparent"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:focus-visible /template/ Border#PART_AccountRowBorder">
+                    <Setter Property="BorderBrush" Value="#4D86BE" />
+                    <Setter Property="BorderThickness" Value="1" />
+                </Style>
+                <Style Selector="^:pointerover /template/ ContentPresenter">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="^:pressed /template/ ContentPresenter">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <TrayIcon.Icons>
+        <TrayIcons>
+            <TrayIcon Icon="/Assets/LlamaMailTray.ico"
+                      ToolTipText="LlamaMail"
+                      Clicked="TrayIcon_Clicked">
+                <TrayIcon.Menu>
+                    <NativeMenu>
+                        <NativeMenuItem Header="Show LlamaMail" Click="TrayShow_Click" />
+                        <NativeMenuItem Header="Compose email"
+                                        IsEnabled="False"
+                                        Click="TrayCompose_Click" />
+                        <NativeMenuItem Header="Synchronize mail"
+                                        Click="TraySync_Click" />
+                        <NativeMenuItemSeparator />
+                        <NativeMenuItem Header="Mail" Click="TrayMail_Click" />
+                        <NativeMenuItem Header="Contacts" Click="TrayContacts_Click" />
+                        <NativeMenuItem Header="Calendar" Click="TrayCalendar_Click" />
+                        <NativeMenuItem Header="Settings" Click="TraySettings_Click" />
+                        <NativeMenuItemSeparator />
+                        <NativeMenuItem Header="Quit LlamaMail" Click="TrayQuit_Click" />
+                    </NativeMenu>
+                </TrayIcon.Menu>
+            </TrayIcon>
+        </TrayIcons>
+    </TrayIcon.Icons>
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="/Styles/LlamaMailControls.axaml" />
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="Window.llama-window">
+            <Setter Property="Padding" Value="0,40,0,0" />
+            <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
+            <Setter Property="WindowDecorationsTheme"
+                    Value="{StaticResource LlamaMailWindowDecorations}" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="11,7" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button:not(.account-item):pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#4D86BE" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#5A94CC" />
+        </Style>
+        <Style Selector="Button.status-footer">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.status-footer:pointerover">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.status-footer:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.status-footer:pressed">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.status-footer:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.setup-option">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.nav">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.nav.active">
+            <Setter Property="Background" Value="{DynamicResource AppRailActiveBrush}" />
+        </Style>
+        <Style Selector="Button.chrome">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="Button.client-caption">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource AppRailBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="Button.client-caption:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+        </Style>
+        <Style Selector="Button.client-caption.close:pointerover">
+            <Setter Property="Background" Value="#C42B1C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.client-caption.close:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#C42B1C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.drawn-caption">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource TitleBarBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource CaptionButtonForeground}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.drawn-caption:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource CaptionButtonForeground}" />
+        </Style>
+        <Style Selector="Button.drawn-caption.close:pointerover">
+            <Setter Property="Background" Value="#C42B1C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.drawn-caption.close:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#C42B1C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="SelectionBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="TextBox /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        </Style>
+        <Style Selector="TextBox:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        </Style>
+        <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        </Style>
+        <Style Selector="TextBox:focus">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="TextBox:focus-within">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="TextBox:focus-within /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ComboBox:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        </Style>
+        <Style Selector="ComboBox:pointerover /template/ Border#Background">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        </Style>
+        <Style Selector="ComboBox:pointerover /template/ Border#HighlightBackground">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        </Style>
+        <Style Selector="ComboBox:focus">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="ComboBox:focus-within">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="ComboBox:focus-within /template/ Border#Background">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="ComboBox:focus-within /template/ Border#HighlightBackground">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="ComboBox:dropdownopen /template/ Border#Background">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="ComboBox:dropdownopen /template/ Border#HighlightBackground">
+            <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+        </Style>
+        <Style Selector="ComboBox.fill">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ComboBoxItem">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        </Style>
+        <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        </Style>
+        <!--
+          Keep application menus visually identical to the compact menu hosted
+          over the native message WebView. These styles intentionally live at
+          application scope so XAML menus, dynamically-created menus and
+          submenus all use the same surface and interaction states.
+        -->
+        <Style Selector="ContextMenu">
+            <Setter Property="MinWidth" Value="188" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+        <Style Selector="MenuItem:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        </Style>
+        <Style Selector="MenuItem /template/ Border#PART_LayoutRoot">
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+        <Style Selector="MenuItem:pointerover /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+        </Style>
+        <Style Selector="MenuItem:pointerover /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        </Style>
+        <Style Selector="MenuItem:submenuopen">
+            <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        </Style>
+        <Style Selector="MenuItem:submenuopen /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+        </Style>
+        <Style Selector="MenuItem /template/ Popup#PART_Popup &gt; Border">
+            <Setter Property="MinWidth" Value="188" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BoxShadow" Value="0 8 24 0 #50000000" />
+        </Style>
+        <Style Selector="MenuItem:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="MenuItem.danger">
+            <Setter Property="Foreground" Value="#EF4444" />
+        </Style>
+        <Style Selector="MenuItem.danger:pointerover">
+            <Setter Property="Background" Value="#18EF4444" />
+            <Setter Property="Foreground" Value="#FF6262" />
+        </Style>
+        <Style Selector="Separator">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Margin" Value="8,4" />
+            <Setter Property="Background" Value="{DynamicResource AppBorderBrush}" />
+        </Style>
+        <Style Selector="TextBox.recipient-draft">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBox.recipient-draft:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="TextBox.recipient-draft:focus-within /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+        </Style>
+        <Style Selector="CheckBox, RadioButton, ToggleSwitch, CalendarDatePicker, TimePicker">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button:disabled, MenuItem:disabled, ComboBox:disabled, ComboBoxItem:disabled, ListBoxItem:disabled, CheckBox:disabled, RadioButton:disabled, ToggleSwitch:disabled, CalendarDatePicker:disabled, TimePicker:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="Border.form-toast">
+            <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+            <Setter Property="BorderBrush" Value="#A8D94C4C" />
+            <Setter Property="BoxShadow" Value="0 10 28 0 #60000000" />
+        </Style>
+        <Style Selector="FlyoutPresenter.calendar-event-popup">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="FlyoutPresenter.activity-history-popup">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="TextBox.form-invalid">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+            <Setter Property="BorderThickness" Value="1.5" />
+        </Style>
+        <Style Selector="TextBox.form-invalid:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+        </Style>
+        <Style Selector="TextBox.form-invalid:focus-within /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+        </Style>
+        <Style Selector="ComboBox.form-invalid">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+            <Setter Property="BorderThickness" Value="1.5" />
+        </Style>
+        <Style Selector="ComboBox.form-invalid:pointerover /template/ Border#Background">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+        </Style>
+        <Style Selector="ComboBox.form-invalid:focus-within /template/ Border#Background">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+        </Style>
+        <Style Selector="ComboBox.form-invalid:pointerover /template/ Border#HighlightBackground">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+        </Style>
+        <Style Selector="ComboBox.form-invalid:focus-within /template/ Border#HighlightBackground">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+        </Style>
+        <Style Selector="CalendarDatePicker.form-invalid">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+            <Setter Property="BorderThickness" Value="1.5" />
+        </Style>
+        <Style Selector="CalendarDatePicker.form-invalid:pointerover">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+        </Style>
+        <Style Selector="CalendarDatePicker.form-invalid:focus-within">
+            <Setter Property="BorderBrush" Value="#EF5B67" />
+        </Style>
+        <Style Selector="Border.calendar-day">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        </Style>
+        <Style Selector="Border.calendar-day:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+        </Style>
+        <Style Selector="Border.calendar-day.outside">
+            <Setter Property="Opacity" Value="0.46" />
+        </Style>
+        <Style Selector="Border.calendar-day.today">
+            <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+        </Style>
+        <Style Selector="Border.calendar-day.today:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AppContextOpenBrush}" />
+        </Style>
+        <Style Selector="Border.calendar-day.today Border.calendar-day-number">
+            <Setter Property="Background" Value="#4D86BE" />
+        </Style>
+        <Style Selector="Border.today Border.calendar-day-number">
+            <Setter Property="Background" Value="#4D86BE" />
+        </Style>
+        <Style Selector="Button.calendar-event">
+            <Setter Property="Height" Value="25" />
+            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style Selector="Border.calendar-list-item">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="7" />
+        </Style>
+        <Style Selector="Button.calendar-week-event">
+            <Setter Property="Padding" Value="7,5" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="Background" Value="#36577A" />
+            <Setter Property="BorderBrush" Value="#4D86BE" />
+            <Setter Property="BorderThickness" Value="1,0,0,0" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+    </Application.Styles>
+</Application>

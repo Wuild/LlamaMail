@@ -1,6 +1,0 @@
-node_modules
-build
-dist
-drizzle
-preload.cjs
-package-lock.json

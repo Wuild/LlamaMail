@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:LlamaMail.Models"
+             x:Class="LlamaMail.Views.Controls.RecipientInput"
+             x:CompileBindings="False">
+    <Grid>
+        <Border x:Name="InputBorder"
+                Classes="recipient-input"
+                Cursor="Ibeam"
+                PointerPressed="InputBorder_PointerPressed">
+            <WrapPanel x:Name="TokenPanel"
+                       VerticalAlignment="Center" />
+        </Border>
+
+        <Popup x:Name="SuggestionPopup"
+               PlacementTarget="{Binding #InputBorder}"
+               Placement="Bottom"
+               IsLightDismissEnabled="False"
+               ShouldUseOverlayLayer="False"
+               TakesFocusFromNativeControl="False"
+               Topmost="True">
+            <Border Classes="recipient-suggestions"
+                    Width="{Binding Bounds.Width, ElementName=InputBorder}"
+                    MaxHeight="286">
+                <ItemsControl x:Name="SuggestionList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:RecipientSuggestion">
+                            <Button Classes="recipient-suggestion"
+                                    Focusable="False"
+                                    ClickMode="Press"
+                                    Click="SuggestionButton_Click">
+                                <Grid ColumnDefinitions="34,*,Auto"
+                                      Margin="8,6">
+                                    <Border Width="28" Height="28"
+                                            CornerRadius="6"
+                                            Background="{DynamicResource AppFolderIconBrush}">
+                                        <TextBlock Text="{Binding Initials}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1"
+                                                Margin="8,0"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayLabel}"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Email}"
+                                                   Classes="muted"
+                                                   FontSize="11"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding Source}"
+                                               Classes="muted"
+                                               FontSize="10"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lucide="using:Lucide.Avalonia"
+             x:Class="LlamaMail.Views.Controls.LlamaMailTitleBar"
+             Height="40">
+    <Border Background="{DynamicResource AppRailBrush}"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,0,1"
+            PointerPressed="TitleBar_PointerPressed">
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="9"
+                        Margin="11,0,0,0" VerticalAlignment="Center"
+                        IsHitTestVisible="False">
+                <Image Width="16" Height="16" Source="/Assets/LlamaMail.ico" />
+                <TextBlock x:Name="WindowTitleText"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{DynamicResource AppTextBrush}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="MinimizeButton" Classes="client-caption"
+                        Width="46" Height="39" Click="Minimize_Click"
+                        ToolTip.Tip="Minimize">
+                    <lucide:LucideIcon Kind="Minus" Size="15" />
+                </Button>
+                <Button x:Name="MaximizeButton" Classes="client-caption"
+                        Width="46" Height="39" Click="Maximize_Click"
+                        ToolTip.Tip="Maximize or restore">
+                    <lucide:LucideIcon x:Name="MaximizeIcon" Kind="Square" Size="13" />
+                </Button>
+                <Button Classes="client-caption close"
+                        Width="46" Height="39" Click="Close_Click"
+                        ToolTip.Tip="Close">
+                    <lucide:LucideIcon Kind="X" Size="16" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

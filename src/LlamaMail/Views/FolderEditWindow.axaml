@@ -1,0 +1,102 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lucide="using:Lucide.Avalonia"
+        xmlns:controls="using:LlamaMail.Views.Controls"
+        x:Class="LlamaMail.Views.FolderEditWindow"
+        Classes="llama-window"
+        Title="Edit folder" Width="460" Height="530"
+        MinWidth="420" MinHeight="500"
+        CanResize="False"
+        CanMinimize="False"
+        CanMaximize="False"
+        WindowDecorations="Full"
+        WindowStartupLocation="CenterOwner"
+        Icon="/Assets/LlamaMail.ico">
+  <Grid>
+    <Grid RowDefinitions="*,Auto" Background="{DynamicResource AppSurfaceBrush}">
+        <ScrollViewer Grid.Row="0">
+            <StackPanel Margin="20,18" Spacing="14">
+                <StackPanel Spacing="5">
+                    <TextBlock Text="Display name" FontWeight="SemiBold" />
+                    <TextBox x:Name="DisplayNameBox" Classes="form-control"
+                             PlaceholderText="Use the server folder name" />
+                    <TextBlock Text="Leave empty to use the original name from the mail server."
+                               Classes="muted" FontSize="11" />
+                </StackPanel>
+
+                <StackPanel Spacing="5">
+                    <TextBlock Text="Folder type and icon" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="48,*">
+                        <Border Width="42" Height="42" CornerRadius="7"
+                                Background="{DynamicResource AppFolderIconBrush}">
+                            <lucide:LucideIcon x:Name="PreviewIcon" Kind="Folder" Size="20"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ComboBox x:Name="FolderTypeBox" Grid.Column="1" Classes="form-control"
+                                  SelectionChanged="FolderType_SelectionChanged">
+                            <ComboBoxItem Content="Auto detect" Tag="" />
+                            <ComboBoxItem Content="Inbox" Tag="inbox" />
+                            <ComboBoxItem Content="Sent" Tag="sent" />
+                            <ComboBoxItem Content="Drafts" Tag="drafts" />
+                            <ComboBoxItem Content="Archive" Tag="archive" />
+                            <ComboBoxItem Content="Junk" Tag="junk" />
+                            <ComboBoxItem Content="Trash" Tag="trash" />
+                        </ComboBox>
+                    </Grid>
+                    <TextBlock Text="The folder type selects the matching sidebar icon and behavior."
+                               Classes="muted" FontSize="11" />
+                </StackPanel>
+
+                <StackPanel Spacing="7">
+                    <TextBlock Text="Folder color" FontWeight="SemiBold" />
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Classes="color-swatch" Tag="" Click="Color_Click" ToolTip.Tip="Default">
+                            <Ellipse Width="18" Height="18" Fill="#CAD2DE" />
+                        </Button>
+                        <Button Classes="color-swatch" Tag="sky" Click="Color_Click" ToolTip.Tip="Sky">
+                            <Ellipse Width="18" Height="18" Fill="#58A6E7" />
+                        </Button>
+                        <Button Classes="color-swatch" Tag="emerald" Click="Color_Click" ToolTip.Tip="Emerald">
+                            <Ellipse Width="18" Height="18" Fill="#45C58A" />
+                        </Button>
+                        <Button Classes="color-swatch" Tag="amber" Click="Color_Click" ToolTip.Tip="Amber">
+                            <Ellipse Width="18" Height="18" Fill="#E6AD42" />
+                        </Button>
+                        <Button Classes="color-swatch" Tag="rose" Click="Color_Click" ToolTip.Tip="Rose">
+                            <Ellipse Width="18" Height="18" Fill="#E96A7A" />
+                        </Button>
+                        <Button Classes="color-swatch" Tag="violet" Click="Color_Click" ToolTip.Tip="Violet">
+                            <Ellipse Width="18" Height="18" Fill="#A87BE8" />
+                        </Button>
+                        <Button Classes="color-swatch" Tag="cyan" Click="Color_Click" ToolTip.Tip="Cyan">
+                            <Ellipse Width="18" Height="18" Fill="#48C6D3" />
+                        </Button>
+                        <Button Classes="color-swatch" Tag="lime" Click="Color_Click" ToolTip.Tip="Lime">
+                            <Ellipse Width="18" Height="18" Fill="#92C94D" />
+                        </Button>
+                        <Button Classes="color-swatch" Tag="indigo" Click="Color_Click" ToolTip.Tip="Indigo">
+                            <Ellipse Width="18" Height="18" Fill="#7587E8" />
+                        </Button>
+                        <Button Classes="color-swatch" Tag="slate" Click="Color_Click" ToolTip.Tip="Slate">
+                            <Ellipse Width="18" Height="18" Fill="#94A3B8" />
+                        </Button>
+                    </WrapPanel>
+                    <TextBlock x:Name="SelectedColorText" Text="Default color" Classes="muted" FontSize="11" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Padding="20,14"
+                Background="{DynamicResource AppPanelBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Cancel" Padding="16,8"
+                        IsCancel="True" Click="Cancel_Click" />
+                <Button Classes="primary" Content="Save" Padding="18,8"
+                        IsDefault="True" Click="Save_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+  </Grid>
+</Window>

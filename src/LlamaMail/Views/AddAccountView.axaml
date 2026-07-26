@@ -1,0 +1,315 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LlamaMail.Views.AddAccountView">
+    <Grid x:Name="RootGrid"
+          Background="{DynamicResource AppPanelBrush}">
+        <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0"
+                Background="{DynamicResource OnboardingAccentBrush}">
+            <Grid RowDefinitions="*,Auto,*">
+                <StackPanel Grid.Row="1" Margin="30" Spacing="13">
+                    <Border BorderBrush="{DynamicResource OnboardingAccentBorderBrush}"
+                            BorderThickness="1" CornerRadius="14"
+                            Padding="11,5" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <LucideIcon Kind="Sparkles" Size="14" StrokeWidth="1.8" />
+                            <TextBlock Text="Account setup" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Connect your mailbox" FontSize="28" FontWeight="Bold"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="LlamaMail verifies every service before it stores anything."
+                               Foreground="{DynamicResource OnboardingAccentMutedBrush}"
+                               TextWrapping="Wrap" />
+                    <StackPanel Margin="0,8,0,0" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <LucideIcon Kind="Check" Size="15" StrokeWidth="2" />
+                            <TextBlock Text="Standards-based autodiscovery" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <LucideIcon Kind="Check" Size="15" StrokeWidth="2" />
+                            <TextBlock Text="Manual server fallback" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <LucideIcon Kind="Check" Size="15" StrokeWidth="2" />
+                            <TextBlock Text="Verify before save" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Image Source="avares://LlamaMail/Assets/llama.png"
+                           Width="205" Height="220" Stretch="Uniform"
+                           HorizontalAlignment="Center" Margin="0,12,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="92,*,70">
+            <Border Grid.Row="0" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
+                <Grid Margin="28,17" RowDefinitions="Auto,Auto,Auto">
+                    <TextBlock x:Name="StepProgressText" Text="STEP 1 OF 3"
+                               Classes="muted" FontSize="11" FontWeight="Bold" />
+                    <TextBlock x:Name="StepTitleText" Grid.Row="1" Text="Choose a mail protocol"
+                               FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0" />
+                    <Grid Grid.Row="2" Margin="0,10,0,0" ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                        <Border x:Name="ProgressOne" Classes="setup-progress complete"
+                                Height="5" CornerRadius="3" />
+                        <Border x:Name="ProgressTwo" Classes="setup-progress"
+                                Grid.Column="1" Height="5" CornerRadius="3" />
+                        <Border x:Name="ProgressThree" Classes="setup-progress"
+                                Grid.Column="2" Height="5" CornerRadius="3" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="1"
+                          HorizontalScrollBarVisibility="Disabled">
+                <Grid Margin="28,24" HorizontalAlignment="Stretch">
+                    <StackPanel x:Name="ProviderStep" Spacing="15">
+                        <StackPanel>
+                            <TextBlock Text="Choose an incoming-mail protocol" FontSize="24" FontWeight="SemiBold" />
+                            <TextBlock Text="Use IMAP for synchronized folders, or POP3 for an Inbox-only download workflow."
+                                       Classes="muted" Margin="0,5,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                              RowSpacing="9"
+                              HorizontalAlignment="Stretch">
+                            <Button Grid.Row="0" Classes="provider-card"
+                                    Tag="imap" Click="SelectProvider_Click">
+                                <Grid ColumnDefinitions="42,*">
+                                    <Border Width="38" Height="38" CornerRadius="8"
+                                            Background="{DynamicResource AppFolderIconBrush}">
+                                        <LucideIcon Kind="Mail" Size="18" StrokeWidth="1.8"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                        <TextBlock Text="IMAP" FontWeight="SemiBold" />
+                                        <TextBlock Text="Recommended. Synchronizes server folders, flags, and messages."
+                                                   Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Button Grid.Row="1" Classes="provider-card"
+                                    Tag="pop3" Click="SelectProvider_Click">
+                                <Grid ColumnDefinitions="42,*">
+                                    <Border Width="38" Height="38" CornerRadius="8"
+                                            Background="{DynamicResource AppFolderIconBrush}">
+                                        <LucideIcon Kind="Inbox" Size="18" StrokeWidth="1.8"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                        <TextBlock Text="POP3" FontWeight="SemiBold" />
+                                        <TextBlock Text="Downloads messages from a single server Inbox."
+                                                   Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Button Grid.Row="2" Classes="provider-card" IsVisible="False"
+                                    Tag="microsoft" Click="SelectProvider_Click">
+                                <Grid ColumnDefinitions="42,*">
+                                    <Border Width="38" Height="38" CornerRadius="8"
+                                            Background="{DynamicResource AppFolderIconBrush}">
+                                        <Viewbox Width="21" Height="21"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Grid Width="18" Height="18" RowDefinitions="*,*" ColumnDefinitions="*,*"
+                                                  RowSpacing="1" ColumnSpacing="1">
+                                                <Border Background="#F25022" />
+                                                <Border Grid.Column="1" Background="#7FBA00" />
+                                                <Border Grid.Row="1" Background="#00A4EF" />
+                                                <Border Grid.Row="1" Grid.Column="1" Background="#FFB900" />
+                                            </Grid>
+                                        </Viewbox>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                        <TextBlock Text="Microsoft" FontWeight="SemiBold" />
+                                        <TextBlock Text="Outlook.com and Microsoft 365 accounts."
+                                                   Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Button Grid.Row="3" Classes="provider-card" IsVisible="False"
+                                    Tag="icloud" Click="SelectProvider_Click">
+                                <Grid ColumnDefinitions="42,*">
+                                    <Border Width="38" Height="38" CornerRadius="8"
+                                            Background="{DynamicResource AppFolderIconBrush}">
+                                        <LucideIcon Kind="Mail" Size="18" StrokeWidth="1.8"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                        <TextBlock Text="iCloud" FontWeight="SemiBold" />
+                                        <TextBlock Text="Apple iCloud Mail using an app-specific password."
+                                                   Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                            <Button Grid.Row="4" Classes="provider-card" IsVisible="False"
+                                    Tag="fastmail" Click="SelectProvider_Click">
+                                <Grid ColumnDefinitions="42,*">
+                                    <Border Width="38" Height="38" CornerRadius="8"
+                                            Background="{DynamicResource AppFolderIconBrush}">
+                                        <LucideIcon Kind="Mail" Size="18" StrokeWidth="1.8"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                        <TextBlock Text="Fastmail" FontWeight="SemiBold" />
+                                        <TextBlock Text="Fastmail email and contacts."
+                                                   Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CredentialsStep" IsVisible="False" Spacing="16">
+                        <StackPanel>
+                            <TextBlock Text="Sign in to your account" FontSize="24" FontWeight="SemiBold" />
+                            <TextBlock Text="The password is kept in your operating system credential store."
+                                       Classes="muted" Margin="0,5,0,0" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Display name" Classes="label" />
+                                <TextBox x:Name="DisplayNameBox" Classes="form-control"
+                                         PlaceholderText="Alex Rivera" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Text="Email address" Classes="label" />
+                                <TextBox x:Name="EmailBox" Classes="form-control"
+                                         PlaceholderText="alex@example.com"
+                                         LostFocus="EmailBox_LostFocus" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Password or app password" Classes="label" />
+                            <TextBox x:Name="ImapPasswordBox" Classes="form-control" PasswordChar="●" />
+                        </StackPanel>
+                        <Border BorderBrush="{DynamicResource AppBorderBrush}"
+                                BorderThickness="1" CornerRadius="10" Padding="15">
+                            <StackPanel Spacing="11">
+                                <TextBlock Text="Synchronize" FontWeight="SemiBold" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Email and folders" />
+                                        <TextBlock Text="Download folders, message lists, and message bodies."
+                                                   Classes="muted" FontSize="12" />
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" x:Name="SyncEmailBox" IsChecked="True" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Contacts" />
+                                        <TextBlock Text="Discover and synchronize a CardDAV address book."
+                                                   Classes="muted" FontSize="12" />
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" x:Name="SyncContactsBox" IsChecked="True" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel>
+                                        <TextBlock Text="Calendar" />
+                                        <TextBlock Text="Discover CalDAV now and synchronize calendars when the calendar module is enabled."
+                                                   Classes="muted" FontSize="12" />
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" x:Name="SyncCalendarBox" IsChecked="True" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="LlamaMail will run standard autoconfiguration before showing the server settings."
+                                   Classes="muted" TextWrapping="Wrap" FontSize="12" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="AdvancedStep" IsVisible="False" Spacing="13">
+                        <StackPanel>
+                            <TextBlock Text="Review server settings" FontSize="24" FontWeight="SemiBold" />
+                            <TextBlock Text="Confirm the discovered values or replace them with your provider's settings."
+                                       Classes="muted" Margin="0,5,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,180">
+                            <TextBlock x:Name="IncomingMailLabel" Text="INCOMING MAIL (IMAP)"
+                                       Classes="label" FontWeight="Bold" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" x:Name="IncomingProtocolBox"
+                                      Classes="form-control" SelectedIndex="0"
+                                      SelectionChanged="IncomingProtocol_SelectionChanged">
+                                <ComboBoxItem Content="IMAP" Tag="imap" />
+                                <ComboBoxItem Content="POP3" Tag="pop3" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid ColumnDefinitions="2*,90,Auto" ColumnSpacing="9">
+                            <TextBox x:Name="ImapHostBox" Classes="form-control"
+                                     PlaceholderText="imap.example.com" />
+                            <TextBox Grid.Column="1" x:Name="ImapPortBox" Classes="form-control" Text="993" />
+                            <CheckBox Grid.Column="2" x:Name="ImapSecureBox" Content="SSL/TLS"
+                                      IsChecked="True" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <TextBox x:Name="ImapUsernameBox" Classes="form-control"
+                                     PlaceholderText="IMAP username" />
+                            <TextBox Grid.Column="1" x:Name="HiddenImapPasswordMirror"
+                                     IsVisible="False" />
+                        </Grid>
+                        <TextBlock Text="OUTGOING MAIL (SMTP)" Classes="label" FontWeight="Bold" Margin="0,5,0,0" />
+                        <Grid ColumnDefinitions="2*,90,Auto" ColumnSpacing="9">
+                            <TextBox x:Name="SmtpHostBox" Classes="form-control"
+                                     PlaceholderText="smtp.example.com" />
+                            <TextBox Grid.Column="1" x:Name="SmtpPortBox" Classes="form-control" Text="465" />
+                            <CheckBox Grid.Column="2" x:Name="SmtpSecureBox" Content="SSL/TLS"
+                                      IsChecked="True" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <TextBox x:Name="SmtpUsernameBox" Classes="form-control"
+                                     PlaceholderText="SMTP username" />
+                            <TextBox Grid.Column="1" x:Name="SmtpPasswordBox" Classes="form-control" PasswordChar="●"
+                                     PlaceholderText="Defaults to account password" />
+                        </Grid>
+                        <Expander Header="CardDAV settings (optional)">
+                            <StackPanel Margin="0,9,0,0" Spacing="9">
+                                <TextBox x:Name="CardDavUrlBox" Classes="form-control"
+                                         PlaceholderText="CardDAV URL" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <TextBox x:Name="CardDavUsernameBox" Classes="form-control"
+                                             PlaceholderText="CardDAV username" />
+                                    <TextBox Grid.Column="1" x:Name="CardDavPasswordBox"
+                                             Classes="form-control" PasswordChar="●"
+                                             PlaceholderText="Defaults to account password" />
+                                </Grid>
+                            </StackPanel>
+                        </Expander>
+                        <Expander Header="CalDAV settings (optional)">
+                            <StackPanel Margin="0,9,0,0" Spacing="9">
+                                <TextBox x:Name="CalDavUrlBox" Classes="form-control"
+                                         PlaceholderText="Discovered CalDAV URL" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <TextBox x:Name="CalDavUsernameBox" Classes="form-control"
+                                             PlaceholderText="CalDAV username" />
+                                    <TextBox Grid.Column="1" x:Name="CalDavPasswordBox"
+                                             Classes="form-control" PasswordChar="●"
+                                             PlaceholderText="Defaults to account password" />
+                                </Grid>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+
+                </Grid>
+            </ScrollViewer>
+
+            <Border Grid.Row="2"
+                    Background="{DynamicResource AppPanelBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}"
+                    BorderThickness="0,1,0,0">
+                <Grid Margin="20,11" ColumnDefinitions="*,Auto,Auto">
+                    <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="#F3A9AF"
+                               TextWrapping="Wrap" Margin="0,0,12,0" />
+                    <Button Grid.Column="1" x:Name="BackButton" Classes="action"
+                            Content="Cancel" Click="Back_Click"
+                            Margin="0,0,8,0" />
+                    <Button Grid.Column="2" x:Name="NextButton" Classes="primary action" Content="Continue"
+                            IsDefault="True" Click="Next_Click" />
+                    <Button Grid.Column="2" x:Name="AddButton" Classes="primary action"
+                            Content="Verify &amp; add account" IsDefault="True"
+                            Click="Add_Click" IsVisible="False" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

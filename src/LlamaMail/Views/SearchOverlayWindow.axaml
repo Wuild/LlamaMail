@@ -1,0 +1,135 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lucide="using:Lucide.Avalonia"
+        x:Class="LlamaMail.Views.SearchOverlayWindow"
+        x:Name="SearchOverlay"
+        x:CompileBindings="False"
+        Title="Search mail"
+        WindowDecorations="None"
+        Padding="0"
+        ExtendClientAreaToDecorationsHint="False"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        CanResize="False"
+        ShowInTaskbar="False">
+    <Border x:Name="Backdrop"
+            Background="#99000000"
+            PointerPressed="Backdrop_PointerPressed">
+        <Border Width="880"
+                MaxHeight="720"
+                Margin="24,68,24,24"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Background="{DynamicResource AppSurfaceBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="18"
+                BoxShadow="0 18 48 0 #A0000000">
+            <Grid RowDefinitions="Auto,Auto,Auto,*">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBox x:Name="SearchInput"
+                             Height="44"
+                             PlaceholderText="Search all synchronized mail"
+                             Text="{Binding SearchModalQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             KeyDown="SearchInput_KeyDown" />
+                    <Button Grid.Column="1" Margin="8,0,0,0"
+                            Content="Search" Classes="primary"
+                            IsDefault="True"
+                            Command="{Binding ExecuteMailSearchCommand}" />
+                    <Button Grid.Column="2" Width="40" Margin="8,0,0,0" Padding="0"
+                            IsCancel="True"
+                            Command="{Binding CloseSearchModalCommand}"
+                            ToolTip.Tip="Close (Esc)">
+                        <lucide:LucideIcon Kind="X" Size="16" />
+                    </Button>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="2,10,2,0" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding SearchStatus}" Classes="muted" FontSize="12"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Background="Transparent" BorderThickness="0"
+                            Padding="8,4" Command="{Binding ToggleAdvancedSearchCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <lucide:LucideIcon Kind="SlidersHorizontal" Size="14" />
+                            <TextBlock Text="Advanced search" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <Border Grid.Row="2" Margin="0,10,0,0" Padding="12" CornerRadius="9"
+                        Background="{DynamicResource AppPanelBrush}"
+                        BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1"
+                        IsVisible="{Binding IsAdvancedSearchOpen}">
+                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="8" RowSpacing="8">
+                        <TextBox PlaceholderText="From" Text="{Binding SearchFrom, Mode=TwoWay}" />
+                        <TextBox Grid.Column="1" PlaceholderText="Subject" Text="{Binding SearchSubject, Mode=TwoWay}" />
+                        <TextBox Grid.Column="2" PlaceholderText="To" Text="{Binding SearchTo, Mode=TwoWay}" />
+                        <ComboBox Grid.Row="1" PlaceholderText="All accounts"
+                                  ItemsSource="{Binding Accounts}" SelectedItem="{Binding SearchAccount, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding DisplayLabel}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox Grid.Row="1" Grid.Column="1" PlaceholderText="All folders"
+                                  ItemsSource="{Binding SearchFolders}" SelectedItem="{Binding SearchFolder, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox Grid.Row="1" Grid.Column="2"
+                                  SelectedIndex="{Binding SearchReadFilterIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="Any read status" />
+                            <ComboBoxItem Content="Read only" />
+                            <ComboBoxItem Content="Unread only" />
+                        </ComboBox>
+                        <ComboBox Grid.Row="2" SelectedIndex="{Binding SearchStarFilterIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="Any starred status" />
+                            <ComboBoxItem Content="Starred only" />
+                            <ComboBoxItem Content="Unstarred only" />
+                        </ComboBox>
+                        <ComboBox Grid.Row="2" Grid.Column="1"
+                                  SelectedIndex="{Binding SearchDateRangeIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="Any date" />
+                            <ComboBoxItem Content="Last 7 days" />
+                            <ComboBoxItem Content="Last 30 days" />
+                            <ComboBoxItem Content="Last 12 months" />
+                        </ComboBox>
+                        <Grid Grid.Row="2" Grid.Column="2" ColumnDefinitions="*,*,Auto" ColumnSpacing="6">
+                            <TextBox PlaceholderText="Min KB" Text="{Binding SearchMinimumSizeKb, Mode=TwoWay}" />
+                            <TextBox Grid.Column="1" PlaceholderText="Max KB" Text="{Binding SearchMaximumSizeKb, Mode=TwoWay}" />
+                            <Button Grid.Column="2" Content="Reset" Command="{Binding OpenSearchModalCommand}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="3" Margin="0,12,0,0" MinHeight="160">
+                    <ListBox ItemsSource="{Binding SearchResults}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Button HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"
+                                        Background="Transparent" BorderThickness="0" Padding="12,9"
+                                        Command="{Binding #SearchOverlay.DataContext.OpenSearchResultCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                        <TextBlock Text="{Binding SubjectDisplay}" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Row="1" Text="{Binding SenderDisplay}" Classes="muted"
+                                                   FontSize="12" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" Grid.RowSpan="2" Margin="12,0,0,0"
+                                                   Text="{Binding ReceivedDisplay}" Classes="muted" FontSize="11"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <ProgressBar IsVisible="{Binding IsSearchLoading}" IsIndeterminate="True"
+                                 VerticalAlignment="Top" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Border>
+</Window>

@@ -1,0 +1,719 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Shared LlamaMail layout contract: form controls and cards fill their container. -->
+    <Style Selector="Button.provider-card">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="66" />
+        <Setter Property="Padding" Value="14" />
+        <Setter Property="Background" Value="{DynamicResource OnboardingControlBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OnboardingCardBorderBrush}" />
+    </Style>
+
+    <Style Selector="Button.provider-card:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource OnboardingControlHoverBrush}" />
+    </Style>
+
+    <Style Selector="Border.onboarding-card">
+        <Setter Property="Background" Value="{DynamicResource OnboardingCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OnboardingCardBorderBrush}" />
+    </Style>
+
+    <Style Selector="Button.setup-option">
+        <Setter Property="Background" Value="{DynamicResource OnboardingControlBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OnboardingCardBorderBrush}" />
+    </Style>
+
+    <Style Selector="Button.setup-option:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource OnboardingControlHoverBrush}" />
+    </Style>
+
+    <Style Selector="ToggleSwitch.onboarding-toggle">
+        <Setter Property="Width" Value="42" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="OnboardingToggleTrack"
+                        Width="42"
+                        Height="24"
+                        CornerRadius="12"
+                        Background="{DynamicResource OnboardingToggleTrackBrush}"
+                        BorderBrush="{DynamicResource OnboardingCardBorderBrush}"
+                        BorderThickness="1">
+                    <Grid x:Name="PART_MovingKnobs">
+                        <Grid x:Name="PART_SwitchKnob"
+                              Width="18"
+                              Height="18"
+                              Margin="2"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center">
+                            <Border x:Name="OnboardingToggleKnob"
+                                    CornerRadius="9"
+                                    Background="{DynamicResource OnboardingToggleKnobBrush}"
+                                    BoxShadow="0 1 3 0 #50000000" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="ToggleSwitch.onboarding-toggle:checked /template/ Border#OnboardingToggleTrack">
+        <Setter Property="Background" Value="#4D86BE" />
+        <Setter Property="BorderBrush" Value="#4D86BE" />
+    </Style>
+
+    <Style Selector="ToggleSwitch.onboarding-toggle:checked /template/ Grid#PART_SwitchKnob">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+
+    <Style Selector="TextBox.form-control">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="42" />
+    </Style>
+
+    <Style Selector="ComboBox.form-control">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="42" />
+    </Style>
+
+    <Style Selector="CalendarDatePicker.form-control">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="8,4,38,4" />
+    </Style>
+
+    <Style Selector="CalendarDatePicker.form-control /template/ Button#PART_Button">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <Style Selector="CalendarDatePicker.form-control:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+    </Style>
+
+    <Style Selector="CalendarDatePicker.form-control:focus-within">
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="BorderBrush" Value="#4D86BE" />
+    </Style>
+
+    <Style Selector="TimePicker.form-control">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <Style Selector="TimePicker.form-control:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+    </Style>
+
+    <Style Selector="TimePicker.form-control:focus-within">
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="BorderBrush" Value="#4D86BE" />
+    </Style>
+
+    <!-- Picker popups are separate visual roots and need their own theme. -->
+    <Style Selector="Calendar">
+        <Setter Property="Width" Value="292" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="CalendarItem">
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+    </Style>
+
+    <Style Selector="CalendarButton">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+    </Style>
+
+    <Style Selector="CalendarButton:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="CalendarButton:selected">
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+    </Style>
+
+    <Style Selector="CalendarDayButton">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+    </Style>
+
+    <Style Selector="CalendarDayButton:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="CalendarDayButton:selected">
+        <Setter Property="Background" Value="#4D86BE" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="CalendarItem /template/ Button#PART_HeaderButton">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="CalendarItem /template/ Button#PART_PreviousButton">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="CalendarItem /template/ Button#PART_NextButton">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="ComboBox.time-select">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="10,0" />
+    </Style>
+
+    <Style Selector="TimePickerPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="TimePickerPresenter /template/ Border">
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+    </Style>
+
+    <Style Selector="TimePickerPresenter ListBox">
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+    </Style>
+
+    <Style Selector="TimePickerPresenter ListBoxItem:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+    </Style>
+
+    <Style Selector="TimePickerPresenter ListBoxItem:selected /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppControlTextBrush}" />
+    </Style>
+
+    <Style Selector="Button.action">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Button.danger">
+        <Setter Property="Background" Value="#B4232F" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="#D85661" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <Style Selector="Button.danger:pointerover">
+        <Setter Property="Background" Value="#CF3340" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Border.setup-progress">
+        <Setter Property="Background" Value="{DynamicResource OnboardingProgressBrush}" />
+    </Style>
+
+    <Style Selector="Border.setup-progress.complete">
+        <Setter Property="Background" Value="{DynamicResource OnboardingProgressActiveBrush}" />
+    </Style>
+
+    <Style Selector="Border.recipient-input">
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="Padding" Value="7,3" />
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <Style Selector="Border.recipient-input:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+    </Style>
+
+    <Style Selector="Border.recipient-input:focus-within">
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="BorderBrush" Value="#4D86BE" />
+    </Style>
+
+    <Style Selector="UserControl.recipient-group-left Border.recipient-input">
+        <Setter Property="CornerRadius" Value="6,0,0,6" />
+        <Setter Property="BorderThickness" Value="1,1,0,1" />
+    </Style>
+
+    <Style Selector="Button.recipient-group-right">
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="0,6,6,0" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Border.recipient-chip">
+        <Setter Property="Padding" Value="7,2" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Button.recipient-chip-remove">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <Style Selector="Button.recipient-chip-remove:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="Border.recipient-suggestions">
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="Padding" Value="5" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BoxShadow" Value="0 8 24 0 #55000000" />
+    </Style>
+
+    <Style Selector="Button.recipient-suggestion">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="5" />
+    </Style>
+
+    <Style Selector="Button.recipient-suggestion:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="Border.compose-attachment-card">
+        <Setter Property="Padding" Value="9" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Border.compose-attachment-remove:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+        <Setter Property="CornerRadius" Value="5" />
+    </Style>
+
+    <Style Selector="Border.compose-attachment-remove">
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style Selector="ItemsControl.mailbox-list">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="ListBox.sidebar-account-list">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="ListBox.sidebar-account-list ListBoxItem">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+
+    <Style Selector="ListBox.sidebar-account-list ListBoxItem:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="ListBox.sidebar-account-list ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+    </Style>
+
+    <Style Selector="Button.account-item">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="Button.settings-nav">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <Style Selector="Button.settings-nav:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="Button.settings-nav.active">
+        <Setter Property="Background" Value="{DynamicResource AppMenuActiveBrush}" />
+    </Style>
+
+    <Style Selector="Border.shortcut-key">
+        <Setter Property="MinWidth" Value="34" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.shortcut-key > TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.settings-card">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+
+    <Style Selector="Border.settings-row">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="58" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="Margin" Value="0,10,0,0" />
+    </Style>
+
+    <Style Selector="Button.color-swatch">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="Background" Value="#292D34" />
+        <Setter Property="BorderBrush" Value="#3B4049" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="ItemsControl.folder-list">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="Button.folder-item">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style Selector="Grid.folder-entry:pointerover > Button.folder-item">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="Button.folder-item.active">
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.folder-item.context-open">
+        <Setter Property="Background" Value="{DynamicResource AppContextOpenBrush}" />
+    </Style>
+
+    <Style Selector="Button.folder-item.mail-drop-available">
+        <Setter Property="Background" Value="{DynamicResource AppMenuActiveBrush}" />
+        <Setter Property="BorderBrush" Value="#3D76A8" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Button.folder-item.mail-drop-target">
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+        <Setter Property="BorderBrush" Value="#58A6E7" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+
+    <Style Selector="Button.account-item">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style Selector="Button.account-item.active">
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+    </Style>
+
+    <Style Selector="Button.account-item.context-open">
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+    </Style>
+
+    <Style Selector="Border.account-chevron">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="5" />
+    </Style>
+
+    <Style Selector="Border.account-chevron:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="Border.unread-badge">
+        <Setter Property="MinWidth" Value="22" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="#F0444F" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+
+    <Style Selector="Border.unread-badge TextBlock">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.unread-badge.message">
+        <Setter Property="MinWidth" Value="48" />
+        <Setter Property="Background" Value="#347FC4" />
+    </Style>
+
+    <Style Selector="Border.message-row">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector="Border.message-row.unread TextBlock.message-subject">
+        <Setter Property="Foreground" Value="{DynamicResource AppUnreadSubjectBrush}" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style Selector="Button.mail-column-header">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style Selector="Button.mail-column-header:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="GridSplitter.mail-column-splitter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="GridSplitter.mail-column-splitter:pointerover">
+        <Setter Property="Background" Value="#58A6E7" />
+    </Style>
+
+    <Style Selector="GridSplitter.pane-splitter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="ZIndex" Value="20" />
+    </Style>
+
+    <Style Selector="GridSplitter.pane-splitter:pointerover">
+        <Setter Property="Background" Value="#4D86BE" />
+    </Style>
+
+    <Style Selector="GridSplitter.pane-splitter.vertical">
+        <Setter Property="Cursor" Value="SizeWestEast" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="GridSplitter.pane-splitter.horizontal">
+        <Setter Property="Cursor" Value="SizeNorthSouth" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="Border.rule-list-surface">
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+
+    <Style Selector="Grid.rule-footer, StackPanel.rule-footer">
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+    </Style>
+
+    <Style Selector="Border.rule-account-chip">
+        <Setter Property="Padding" Value="11,7" />
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+
+    <Style Selector="ListBox.rules-list">
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style Selector="ListBox.rules-list ListBoxItem">
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <Style Selector="Border.rule-list-card">
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <Style Selector="ListBox.rules-list ListBoxItem:pointerover Border.rule-list-card">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="ListBox.rules-list ListBoxItem:selected Border.rule-list-card">
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+        <Setter Property="BorderBrush" Value="#4D86BE" />
+    </Style>
+
+    <Style Selector="Border.rule-badge-enabled, Border.rule-badge-disabled">
+        <Setter Property="Padding" Value="7,2" />
+        <Setter Property="CornerRadius" Value="9" />
+    </Style>
+
+    <Style Selector="Border.rule-badge-enabled">
+        <Setter Property="Background" Value="#2439A867" />
+    </Style>
+
+    <Style Selector="Border.rule-badge-enabled TextBlock">
+        <Setter Property="Foreground" Value="#63D391" />
+    </Style>
+
+    <Style Selector="Border.rule-badge-disabled">
+        <Setter Property="Background" Value="{DynamicResource AppInputBrush}" />
+    </Style>
+
+    <Style Selector="Border.rule-badge-disabled TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+    </Style>
+
+    <Style Selector="Border.rule-empty-icon">
+        <Setter Property="Width" Value="58" />
+        <Setter Property="Height" Value="58" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource AppSelectedBrush}" />
+        <Setter Property="CornerRadius" Value="29" />
+    </Style>
+
+    <Style Selector="Border.rule-empty-icon LucideIcon">
+        <Setter Property="Foreground" Value="#67A8E5" />
+    </Style>
+
+    <Style Selector="Border.rule-editor-card">
+        <Setter Property="Padding" Value="18" />
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+
+    <Style Selector="Border.rule-builder-row">
+        <Setter Property="Padding" Value="11" />
+        <Setter Property="Background" Value="{DynamicResource AppCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="7" />
+    </Style>
+
+    <Style Selector="Button.rule-remove">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="Button.rule-remove:pointerover">
+        <Setter Property="Background" Value="#18EF4444" />
+        <Setter Property="Foreground" Value="#FF6262" />
+        <Setter Property="BorderBrush" Value="#44EF4444" />
+    </Style>
+</Styles>
