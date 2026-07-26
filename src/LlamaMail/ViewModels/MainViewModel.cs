@@ -122,6 +122,7 @@ public partial class MainViewModel : ViewModelBase
     private int _settingsMailViewIndex;
     [ObservableProperty] private bool _settingsSplitMailView = true;
     [ObservableProperty] private bool _settingsMinimizeToTray = true;
+    [ObservableProperty] private bool _settingsStartOnLogin;
     [ObservableProperty] private bool _settingsAutoUpdateEnabled = true;
     [ObservableProperty] private bool _settingsShowUnreadInTitleBar = true;
     [ObservableProperty] private bool _settingsSpellcheckEnabled = true;
@@ -1404,6 +1405,7 @@ public partial class MainViewModel : ViewModelBase
         SettingsMailViewIndex = settings.MailView == "side-list" ? 1 : 0;
         SettingsSplitMailView = settings.SplitMailView;
         SettingsMinimizeToTray = settings.MinimizeToTray;
+        SettingsStartOnLogin = settings.StartOnLogin;
         SettingsAutoUpdateEnabled = settings.AutoUpdateEnabled;
         SettingsShowUnreadInTitleBar = settings.ShowUnreadInTitleBar;
         SettingsSpellcheckEnabled = settings.SpellcheckEnabled;
@@ -1453,6 +1455,21 @@ public partial class MainViewModel : ViewModelBase
         ApplyTheme(settings.Theme);
         ApplyLanguage(settings.Language);
         UpdateWindowTitle();
+        try
+        {
+            await _services.StartupRegistration.SetEnabledAsync(
+                settings.StartOnLogin);
+        }
+        catch (Exception exception)
+        {
+            _services.Logs.Write(
+                "APP",
+                "error",
+                "startup-registration",
+                exception.ToString());
+            SettingsStatus =
+                $"Could not update start-on-login: {exception.Message}";
+        }
     }
 
     [RelayCommand]
@@ -1481,7 +1498,8 @@ public partial class MainViewModel : ViewModelBase
                 pair => pair.Key.ToString(),
                 pair => (IReadOnlyList<long>)pair.Value.ToArray()),
             OnboardingCompleted,
-            CalendarViewModeIndex == 1 ? "list" : "month");
+            CalendarViewModeIndex == 1 ? "list" : "month",
+            SettingsStartOnLogin);
 
     public async Task CompleteOnboardingAsync()
     {
@@ -1827,6 +1845,13 @@ public partial class MainViewModel : ViewModelBase
         ScheduleSettingsSave();
     }
     partial void OnSettingsMinimizeToTrayChanged(bool value) => ScheduleSettingsSave();
+    partial void OnSettingsStartOnLoginChanged(bool value)
+    {
+        ScheduleSettingsSave();
+        if (_isLoadingSettings || _services is null)
+            return;
+        _ = UpdateStartupRegistrationAsync(value);
+    }
     partial void OnSettingsAutoUpdateEnabledChanged(bool value) => ScheduleSettingsSave();
     partial void OnSettingsShowUnreadInTitleBarChanged(bool value)
     {
@@ -1883,6 +1908,30 @@ public partial class MainViewModel : ViewModelBase
     partial void OnAccountAttachVCardChanged(bool value) => ScheduleAccountSettingsSave();
 
     partial void OnCurrentSettingsPageChanged(string value) => UpdateAccountSettingsIndicators();
+
+    private async Task UpdateStartupRegistrationAsync(bool enabled)
+    {
+        if (_services is null)
+            return;
+
+        try
+        {
+            await _services.StartupRegistration.SetEnabledAsync(enabled);
+            SettingsStatus = enabled
+                ? "LlamaMail will start when you sign in."
+                : "Start on login disabled.";
+        }
+        catch (Exception exception)
+        {
+            _services.Logs.Write(
+                "APP",
+                "error",
+                "startup-registration",
+                exception.ToString());
+            SettingsStatus =
+                $"Could not update start-on-login: {exception.Message}";
+        }
+    }
 
     private void ScheduleSettingsSave()
     {

@@ -2613,6 +2613,15 @@
                                             <Border Classes="settings-row">
                                                 <Grid ColumnDefinitions="*,Auto">
                                                     <StackPanel>
+                                                        <TextBlock Text="Start on login" />
+                                                        <TextBlock Text="Start LlamaMail automatically when you sign in." Classes="muted" FontSize="11" />
+                                                    </StackPanel>
+                                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsStartOnLogin, Mode=TwoWay}" />
+                                                </Grid>
+                                            </Border>
+                                            <Border Classes="settings-row">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <StackPanel>
                                                         <TextBlock Text="Show unread in titlebar" />
                                                         <TextBlock Text="Add the unread count to the window title." Classes="muted" FontSize="11" />
                                                     </StackPanel>

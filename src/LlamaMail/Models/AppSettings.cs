@@ -20,4 +20,5 @@ public sealed record AppSettings(
     IReadOnlyList<long>? AccountOrder = null,
     IReadOnlyDictionary<string, IReadOnlyList<long>>? FolderOrder = null,
     bool OnboardingCompleted = false,
-    string CalendarView = "month");
+    string CalendarView = "month",
+    bool StartOnLogin = false);

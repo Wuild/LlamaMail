@@ -44,6 +44,9 @@ public sealed class AppServices : IDisposable
             Logs);
         AutoUpdates = new AutoUpdateService(BackgroundJobs);
         Settings = new AppSettingsService(Path.Combine(dataDirectory, "settings.json"), BackgroundJobs);
+        StartupRegistration = new StartupRegistrationService(
+            BackgroundJobs,
+            Logs);
     }
 
     public LlamaMailDatabase Database { get; }
@@ -62,6 +65,7 @@ public sealed class AppServices : IDisposable
     public DavDiscoveryService DavDiscovery { get; }
     public AutoUpdateService AutoUpdates { get; }
     public AppSettingsService Settings { get; }
+    public StartupRegistrationService StartupRegistration { get; }
 
     public Task InitializeAsync()
     {

@@ -30,7 +30,8 @@ public sealed class SettingsAndModelTests
                 MailTableSortColumn: "date",
                 CollapsedAccountIds: [4, 9],
                 OnboardingCompleted: true,
-                CalendarView: "list");
+                CalendarView: "list",
+                StartOnLogin: true);
 
             await service.SaveAsync(expected);
             var reloaded = new AppSettingsService(path, jobs);
@@ -48,6 +49,7 @@ public sealed class SettingsAndModelTests
                 expected.CollapsedAccountIds!.ToArray(),
                 actual.CollapsedAccountIds!.ToArray());
             Assert.AreEqual(expected.CalendarView, actual.CalendarView);
+            Assert.AreEqual(expected.StartOnLogin, actual.StartOnLogin);
         }
         finally
         {
