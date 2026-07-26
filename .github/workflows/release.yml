@@ -139,8 +139,9 @@ jobs:
                 -z "$APPLE_TEAM_ID" ||
                 -z "$APP_SIGN_IDENTITY" ||
                 -z "$INSTALLER_SIGN_IDENTITY" ]]; then
-            echo "::error::Apple signing secrets are incomplete. Refusing to publish a macOS installer that Gatekeeper would reject."
-            exit 1
+            echo "::warning::Apple signing secrets are incomplete. Publishing an unsigned macOS build; users will need to approve it manually in macOS Privacy & Security."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           app_certificate_path="$RUNNER_TEMP/llamamail-app.p12"
@@ -195,6 +196,21 @@ jobs:
             "https://github.com/${{ github.repository }}" \
             true \
             osx
+
+      - name: Record unsigned macOS build notice
+        if: steps.apple-signing.outputs.configured != 'true'
+        shell: bash
+        run: |
+          {
+            echo "LlamaMail for macOS - unsigned build"
+            echo
+            echo "This build is not signed or notarized with an Apple Developer certificate."
+            echo "macOS may require users to approve LlamaMail in System Settings > Privacy & Security before opening it."
+          } > artifacts/releases/osx-arm64/UNSIGNED-MACOS.txt
+          {
+            echo "### macOS signing"
+            echo "This release contains an unsigned macOS build because Apple signing credentials were not configured."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove temporary signing keychain
         if: always() && steps.apple-signing.outputs.configured == 'true'
@@ -271,4 +287,4 @@ jobs:
           while IFS= read -r -d '' installer; do
             gh release upload "$tag" "$installer" --clobber
           done < <(find artifacts/releases -type f \
-            \( -name '*.deb' -o -name '*.rpm' \) -print0)
+            \( -name '*.deb' -o -name '*.rpm' -o -name 'UNSIGNED-MACOS.txt' \) -print0)

@@ -75,7 +75,7 @@ if [[ -n "${APPLE_SIGN_APP_IDENTITY:-}" &&
     pack_args+=(--keychain "$APPLE_SIGN_KEYCHAIN")
   fi
 else
-  echo "::warning::macOS signing secrets are absent; the generated .pkg is for local CI inspection only."
+  echo "::warning::macOS signing secrets are absent; generating an unsigned .pkg that macOS users must approve manually."
 fi
 
 "${pack_args[@]}"
