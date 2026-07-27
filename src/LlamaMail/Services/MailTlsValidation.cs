@@ -42,12 +42,52 @@ internal static class MailTlsValidation
                     $"Valid: {certificate2?.NotBefore:O} - " +
                     $"{certificate2?.NotAfter:O}. SHA-256: {fingerprint}. " +
                     $"Chain: {chainStatus}";
+
+                if (HasOnlyUnavailableRevocationStatus(errors, chain))
+                {
+                    logs.Write(
+                        protocol,
+                        "warning",
+                        scope,
+                        message + " Continuing because the certificate " +
+                        "chain is otherwise valid and only the revocation " +
+                        "service was unavailable.");
+                    return true;
+                }
+
                 logs.Write(protocol, "error", scope, message);
 
-                // Never turn a certificate error into a successful connection.
-                // The diagnostic above makes hostname and trust-chain failures
-                // actionable without weakening transport security.
+                // Hostname, validity, and trust-chain failures remain fatal.
+                // Only an otherwise valid chain whose revocation service
+                // cannot be reached is accepted above.
                 return false;
             };
+    }
+
+    internal static bool HasOnlyUnavailableRevocationStatus(
+        SslPolicyErrors errors,
+        X509Chain? chain)
+    {
+        if (errors != SslPolicyErrors.RemoteCertificateChainErrors ||
+            chain is null ||
+            chain.ChainStatus.Length == 0)
+            return false;
+
+        return HasOnlyUnavailableRevocationFlags(
+            chain.ChainStatus.Select(status => status.Status));
+    }
+
+    internal static bool HasOnlyUnavailableRevocationFlags(
+        IEnumerable<X509ChainStatusFlags> statuses)
+    {
+        const X509ChainStatusFlags allowed =
+            X509ChainStatusFlags.RevocationStatusUnknown |
+            X509ChainStatusFlags.OfflineRevocation;
+
+        var values = statuses.ToArray();
+        return values.Length > 0 &&
+               values.All(status =>
+                   status != X509ChainStatusFlags.NoError &&
+                   (status & ~allowed) == X509ChainStatusFlags.NoError);
     }
 }

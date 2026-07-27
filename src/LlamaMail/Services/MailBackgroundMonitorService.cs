@@ -289,6 +289,12 @@ public sealed class MailBackgroundMonitorService(
             "IMAP",
             $"account:{account.Id}:idle");
         using var client = new ImapClient(protocolLog);
+        MailTlsValidation.Configure(
+            client,
+            logs,
+            "IMAP",
+            $"account:{account.Id}:idle",
+            account.ImapHost);
         await client.ConnectAsync(
                 account.ImapHost,
                 account.ImapPort,

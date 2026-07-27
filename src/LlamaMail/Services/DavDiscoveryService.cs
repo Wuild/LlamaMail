@@ -216,7 +216,7 @@ public sealed class DavDiscoveryService(
             .FirstOrDefault(value => value.Length > 0);
 
     private static Uri Resolve(Uri baseUri, string href) =>
-        Uri.TryCreate(href, UriKind.Absolute, out var absolute) ? absolute : new Uri(baseUri, href);
+        DavUri.Resolve(baseUri, href);
 
     private const string DiscoveryBody =
         """

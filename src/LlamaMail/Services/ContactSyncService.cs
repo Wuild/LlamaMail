@@ -154,7 +154,7 @@ public sealed partial class ContactSyncService(
                 credential.Secret,
                 account.ImapHost,
                 cancellationToken);
-            if (Uri.TryCreate(discovered.CardDavUrl, UriKind.Absolute, out var discoveredEndpoint))
+            if (DavUri.TryCreateHttp(discovered.CardDavUrl, out var discoveredEndpoint))
                 endpoint = discoveredEndpoint;
         }
 
@@ -196,7 +196,7 @@ public sealed partial class ContactSyncService(
         {
             try
             {
-                var addressBookUri = new Uri(addressBook.Url);
+                var addressBookUri = DavUri.EnsureHttp(new Uri(addressBook.Url));
                 var result = await ReportAsync(
                     client,
                     addressBookUri,
@@ -247,7 +247,7 @@ public sealed partial class ContactSyncService(
 
     private static Uri ResolveInitialEndpoint(MailAccount account)
     {
-        if (Uri.TryCreate(account.CardDavUrl, UriKind.Absolute, out var configured))
+        if (DavUri.TryCreateHttp(account.CardDavUrl, out var configured))
             return configured;
 
         var domain = account.Email.Split('@').LastOrDefault();
@@ -283,9 +283,9 @@ public sealed partial class ContactSyncService(
 
     private static Uri ResolveMutationTarget(string? addressBookUrl, string? resourceUrl)
     {
-        if (Uri.TryCreate(resourceUrl, UriKind.Absolute, out var existing))
+        if (DavUri.TryCreateHttp(resourceUrl, out var existing))
             return existing;
-        if (!Uri.TryCreate(addressBookUrl, UriKind.Absolute, out var addressBook))
+        if (!DavUri.TryCreateHttp(addressBookUrl, out var addressBook))
             throw new InvalidOperationException("Select a CardDAV address book first.");
         return new Uri(
             EnsureTrailingSlash(addressBook),
@@ -615,7 +615,7 @@ public sealed partial class ContactSyncService(
             .Replace("\\\\", "\\", StringComparison.Ordinal);
 
     private static Uri ResolveUri(Uri baseUri, string href) =>
-        Uri.TryCreate(href, UriKind.Absolute, out var absolute) ? absolute : new Uri(baseUri, href);
+        DavUri.Resolve(baseUri, href);
 
     private static Uri EnsureTrailingSlash(Uri uri) =>
         uri.AbsolutePath.EndsWith("/", StringComparison.Ordinal)

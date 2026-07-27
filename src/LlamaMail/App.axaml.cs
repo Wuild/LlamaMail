@@ -6,17 +6,27 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using LlamaMail.Services;
 using LlamaMail.ViewModels;
 using LlamaMail.Views;
 using Lucide.Avalonia;
+using System.Runtime.CompilerServices;
 
 namespace LlamaMail;
 
 public partial class App : Application
 {
+    private sealed class MacOsChromeState
+    {
+        public double NormalTitleBarHeight { get; set; } = 28;
+    }
+
+    private static readonly ConditionalWeakTable<Window, MacOsChromeState>
+        MacOsChromeStates = new();
+
     private AppServices? _services;
     private MainWindow? _mainWindow;
     private SplashWindow? _splashWindow;
@@ -31,6 +41,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        ConfigurePlatformWindowChrome();
         LocalizationService.Apply("system");
         _trayIcon = TrayIcon.GetIcons(this)?.FirstOrDefault();
         _trayComposeMenuItem = FindTrayMenuItem("Compose email");
@@ -42,6 +53,141 @@ public partial class App : Application
         InputElement.KeyDownEvent.AddClassHandler<Window>(
             OnAttachedWindowKeyDown,
             RoutingStrategies.Bubble);
+        Window.WindowOpenedEvent.AddClassHandler<Window>(
+            OnWindowOpened,
+            RoutingStrategies.Direct);
+    }
+
+    private void ConfigurePlatformWindowChrome()
+    {
+        if (!OperatingSystem.IsMacOS() ||
+            Resources is not ResourceDictionary resources)
+            return;
+
+        // Extend beneath AppKit's native title bar so the window background
+        // supplies its color. Content spacing follows WindowDecorationMargin
+        // at runtime instead of reserving a fixed-height strip.
+        resources["LlamaMailExtendClientArea"] = true;
+        resources["LlamaMailTitleBarHeightHint"] = -1d;
+        resources["LlamaMailWindowPadding"] = new Thickness(0);
+        resources["LlamaMailMaximizedWindowPadding"] = new Thickness(0);
+
+        if (resources.ThemeDictionaries.TryGetValue(
+                ThemeVariant.Dark,
+                out var darkProvider) &&
+            darkProvider is ResourceDictionary darkResources)
+        {
+            darkResources["LlamaMailWindowBackgroundBrush"] =
+                new SolidColorBrush(Color.Parse("#171A1F"));
+        }
+
+        if (resources.ThemeDictionaries.TryGetValue(
+                ThemeVariant.Light,
+                out var lightProvider) &&
+            lightProvider is ResourceDictionary lightResources)
+        {
+            lightResources["LlamaMailWindowBackgroundBrush"] =
+                new SolidColorBrush(Color.Parse("#E7ECF2"));
+        }
+    }
+
+    private static void OnWindowOpened(Window window, RoutedEventArgs e)
+    {
+        if (!OperatingSystem.IsMacOS() ||
+            !window.Classes.Contains("llama-window"))
+            return;
+
+        if (window.Content is Control content)
+        {
+            window.Content = null;
+            var chromeContent = new Grid();
+            chromeContent.Classes.Add("macos-chrome-content");
+            var contentHost = new Grid();
+            contentHost.Classes.Add("macos-window-content");
+            contentHost.Children.Add(content);
+            var separator = new Border();
+            separator.Classes.Add("macos-title-separator");
+            contentHost.Children.Add(separator);
+            chromeContent.Children.Add(contentHost);
+            var title = new TextBlock { Text = window.Title };
+            title.Classes.Add("macos-window-title");
+            var titleHost = new Border { Child = title };
+            titleHost.Classes.Add("macos-window-title-host");
+            chromeContent.Children.Add(titleHost);
+            window.Content = chromeContent;
+        }
+
+        window.PropertyChanged += OnMacOsWindowPropertyChanged;
+        UpdateMacOsChromeInset(window);
+    }
+
+    private static void OnMacOsWindowPropertyChanged(
+        object? sender,
+        AvaloniaPropertyChangedEventArgs e)
+    {
+        if (sender is not Window window ||
+            e.Property != Window.WindowDecorationMarginProperty &&
+            e.Property != Window.WindowStateProperty &&
+            e.Property != Window.IsExtendedIntoWindowDecorationsProperty &&
+            e.Property != Window.TitleProperty)
+            return;
+
+        UpdateMacOsChromeInset(window);
+        if (e.Property == Window.WindowStateProperty)
+        {
+            Dispatcher.UIThread.Post(
+                () => UpdateMacOsChromeInset(window),
+                DispatcherPriority.Render);
+        }
+    }
+
+    private static void UpdateMacOsChromeInset(Window window)
+    {
+        var state = MacOsChromeStates.GetOrCreateValue(window);
+        var reportedTop = Math.Max(0, window.WindowDecorationMargin.Top);
+        if (reportedTop > 0)
+            state.NormalTitleBarHeight = reportedTop;
+
+        // The native decoration margin is more reliable than WindowState on
+        // macOS transitions. AppKit can restore the traffic lights and margin
+        // before Avalonia changes WindowState back from FullScreen/Maximized.
+        var top = reportedTop > 0
+            ? reportedTop
+            : window.WindowState is WindowState.Maximized or
+                WindowState.FullScreen
+                ? 0
+                : state.NormalTitleBarHeight;
+        window.Padding = new Thickness(0);
+
+        if (window.Content is Grid chromeContent &&
+            chromeContent.Classes.Contains("macos-chrome-content"))
+        {
+            var contentHost = chromeContent.Children
+                .OfType<Grid>()
+                .FirstOrDefault(control =>
+                    control.Classes.Contains("macos-window-content"));
+            if (contentHost is not null)
+                contentHost.Margin = new Thickness(0, top, 0, 0);
+
+            var separator = contentHost?.Children
+                .OfType<Border>()
+                .FirstOrDefault(control =>
+                    control.Classes.Contains("macos-title-separator"));
+            if (separator is not null)
+                separator.IsVisible = top > 0;
+
+            var titleHost = chromeContent.Children
+                .OfType<Border>()
+                .FirstOrDefault(control =>
+                    control.Classes.Contains("macos-window-title-host"));
+            if (titleHost is not null)
+            {
+                titleHost.Height = top;
+                titleHost.IsVisible = top > 0;
+                if (titleHost.Child is TextBlock title)
+                    title.Text = window.Title;
+            }
+        }
     }
 
     private static void OnWindowPointerReleased(Window window, PointerReleasedEventArgs e)
@@ -98,6 +244,21 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             _services = new AppServices();
+            desktop.ShutdownRequested += (_, _) =>
+            {
+                // macOS raises this event for Dock > Quit and the application
+                // menu's Quit command. Mark it before Window.Closing runs so
+                // minimize-to-tray does not turn an explicit quit into Hide.
+                _isQuitting = true;
+
+                // If another window cancels shutdown (for example while
+                // saving a draft), the dispatcher keeps running. Restore the
+                // normal close-to-tray behavior in that case. On successful
+                // shutdown this callback is never reached.
+                Dispatcher.UIThread.Post(
+                    () => _isQuitting = false,
+                    DispatcherPriority.Background);
+            };
             desktop.Exit += (_, _) =>
             {
                 _isQuitting = true;

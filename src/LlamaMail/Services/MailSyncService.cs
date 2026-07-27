@@ -37,6 +37,34 @@ public sealed partial class MailSyncService(
 {
     private const int MaxMessagesPerFolder = 500;
 
+    private ImapClient CreateImapClient(
+        IProtocolLogger protocolLog,
+        MailAccount account)
+    {
+        var client = new ImapClient(protocolLog);
+        MailTlsValidation.Configure(
+            client,
+            logs,
+            "IMAP",
+            $"account:{account.Id}",
+            account.ImapHost);
+        return client;
+    }
+
+    private Pop3Client CreatePop3Client(
+        IProtocolLogger protocolLog,
+        MailAccount account)
+    {
+        var client = new Pop3Client(protocolLog);
+        MailTlsValidation.Configure(
+            client,
+            logs,
+            "POP3",
+            $"account:{account.Id}",
+            account.ImapHost);
+        return client;
+    }
+
     public event EventHandler<MailSyncProgress>? ProgressChanged;
     public event EventHandler<MailMutationResult>? MutationCompleted;
 
@@ -69,7 +97,7 @@ public sealed partial class MailSyncService(
                     logs,
                     "IMAP",
                     $"account:{accountId}:create-folder");
-                using var client = new ImapClient(protocolLog);
+                using var client = CreateImapClient(protocolLog, account);
                 await client.ConnectAsync(
                     account.ImapHost,
                     account.ImapPort,
@@ -104,7 +132,7 @@ public sealed partial class MailSyncService(
                     logs,
                     "IMAP",
                     $"account:{folder.AccountId}:delete-folder");
-                using var client = new ImapClient(protocolLog);
+                using var client = CreateImapClient(protocolLog, account);
                 await client.ConnectAsync(
                     account.ImapHost,
                     account.ImapPort,
@@ -136,7 +164,7 @@ public sealed partial class MailSyncService(
             logs,
             "IMAP",
             $"account:{accountId}:sync");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         ProgressChanged?.Invoke(this, new MailSyncProgress("Connecting", account.ImapHost, 0, 0));
         await client.ConnectAsync(
             account.ImapHost,
@@ -275,7 +303,7 @@ public sealed partial class MailSyncService(
             logs,
             "POP3",
             $"account:{account.Id}:sync");
-        using var client = new Pop3Client(protocolLog);
+        using var client = CreatePop3Client(protocolLog, account);
         ProgressChanged?.Invoke(this, new MailSyncProgress("Connecting", account.ImapHost, 0, 0));
         await client.ConnectAsync(
             account.ImapHost,
@@ -377,7 +405,7 @@ public sealed partial class MailSyncService(
                 logs,
                 "POP3",
                 $"account:{account.Id}:message-source:{messageId}");
-            using var pop3 = new Pop3Client(pop3ProtocolLog);
+            using var pop3 = CreatePop3Client(pop3ProtocolLog, account);
             await pop3.ConnectAsync(
                 account.ImapHost,
                 account.ImapPort,
@@ -402,7 +430,7 @@ public sealed partial class MailSyncService(
             logs,
             "IMAP",
             $"account:{account.Id}:message-source:{messageId}");
-        using var imap = new ImapClient(imapProtocolLog);
+        using var imap = CreateImapClient(imapProtocolLog, account);
         await imap.ConnectAsync(
             account.ImapHost,
             account.ImapPort,
@@ -444,7 +472,7 @@ public sealed partial class MailSyncService(
             logs,
             "IMAP",
             $"account:{account.Id}:message-body:{messageId}");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await client.ConnectAsync(
             account.ImapHost,
             account.ImapPort,
@@ -537,7 +565,7 @@ public sealed partial class MailSyncService(
         {
             using var protocolLog = MailProtocolLogging.Create(
                 logs, "POP3", $"account:{account.Id}:attachment:{messageId}");
-            using var client = new Pop3Client(protocolLog);
+            using var client = CreatePop3Client(protocolLog, account);
             await client.ConnectAsync(
                 account.ImapHost,
                 account.ImapPort,
@@ -558,7 +586,7 @@ public sealed partial class MailSyncService(
 
         using var imapLog = MailProtocolLogging.Create(
             logs, "IMAP", $"account:{account.Id}:attachment:{messageId}");
-        using var imap = new ImapClient(imapLog);
+        using var imap = CreateImapClient(imapLog, account);
         await imap.ConnectAsync(
             account.ImapHost,
             account.ImapPort,
@@ -728,7 +756,7 @@ public sealed partial class MailSyncService(
             logs,
             "IMAP",
             $"account:{location.AccountId}:mark-{(isRead ? "read" : "unread")}");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await client.ConnectAsync(
             account.ImapHost,
             account.ImapPort,
@@ -770,7 +798,7 @@ public sealed partial class MailSyncService(
             logs,
             "IMAP",
             $"account:{accountId}:bulk-mark-{(isRead ? "read" : "unread")}");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await client.ConnectAsync(
             account.ImapHost,
             account.ImapPort,
@@ -1178,7 +1206,7 @@ public sealed partial class MailSyncService(
             logs,
             "IMAP",
             $"account:{accountId}:bulk-move:{locations.Count}");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await client.ConnectAsync(
             account.ImapHost,
             account.ImapPort,
@@ -1273,7 +1301,7 @@ public sealed partial class MailSyncService(
             logs,
             "IMAP",
             $"account:{account.Id}:move:{location.Uid}");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await client.ConnectAsync(
             account.ImapHost,
             account.ImapPort,
@@ -1340,7 +1368,7 @@ public sealed partial class MailSyncService(
             logs,
             "IMAP",
             $"account:{account.Id}:{destination}:{location.Uid}");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await client.ConnectAsync(
             account.ImapHost,
             account.ImapPort,
@@ -1391,7 +1419,7 @@ public sealed partial class MailSyncService(
             logs,
             "IMAP",
             $"account:{account.Id}:delete-thread:{locations.Count}");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await client.ConnectAsync(
             account.ImapHost,
             account.ImapPort,

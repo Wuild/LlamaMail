@@ -236,7 +236,7 @@ public sealed class AccountService(
     private static SecureSocketOptions ResolveSecurity(bool secure) =>
         secure ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
 
-    private static void Validate(AddMailAccountRequest request)
+    internal static void Validate(AddMailAccountRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Email) || !request.Email.Contains('@'))
             throw new ArgumentException("Enter a valid email address.");
@@ -250,6 +250,12 @@ public sealed class AccountService(
             throw new ArgumentException("Incoming-mail username and password are required.");
         if (string.IsNullOrWhiteSpace(request.SmtpUsername) || string.IsNullOrEmpty(request.SmtpPassword))
             throw new ArgumentException("SMTP username and password are required.");
+        if (!string.IsNullOrWhiteSpace(request.CardDavUrl) &&
+            !DavUri.TryCreateHttp(request.CardDavUrl, out _))
+            throw new ArgumentException("CardDAV URL must use HTTP or HTTPS.");
+        if (!string.IsNullOrWhiteSpace(request.CalDavUrl) &&
+            !DavUri.TryCreateHttp(request.CalDavUrl, out _))
+            throw new ArgumentException("CalDAV URL must use HTTP or HTTPS.");
         if (!request.SyncEmail && !request.SyncContacts && !request.SyncCalendar)
             throw new ArgumentException("Select at least one module to synchronize.");
     }

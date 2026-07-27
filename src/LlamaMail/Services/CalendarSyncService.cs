@@ -371,7 +371,7 @@ public sealed partial class CalendarSyncService(
                 credential.Secret,
                 account.ImapHost,
                 cancellationToken);
-            if (Uri.TryCreate(discovered.CalDavUrl, UriKind.Absolute, out var discoveredEndpoint))
+            if (DavUri.TryCreateHttp(discovered.CalDavUrl, out var discoveredEndpoint))
                 endpoint = discoveredEndpoint;
         }
 
@@ -465,7 +465,7 @@ public sealed partial class CalendarSyncService(
 
     private static Uri ResolveInitialEndpoint(MailAccount account)
     {
-        if (Uri.TryCreate(account.CalDavUrl, UriKind.Absolute, out var configured))
+        if (DavUri.TryCreateHttp(account.CalDavUrl, out var configured))
             return configured;
         var domain = account.Email.Split('@').LastOrDefault();
         if (string.IsNullOrWhiteSpace(domain))
@@ -724,9 +724,7 @@ public sealed partial class CalendarSyncService(
             .Replace("\\\\", "\\", StringComparison.Ordinal);
 
     private static Uri ResolveUri(Uri baseUri, string href) =>
-        Uri.TryCreate(href, UriKind.Absolute, out var absolute)
-            ? absolute
-            : new Uri(baseUri, href);
+        DavUri.Resolve(baseUri, href);
 
     private static Uri EnsureTrailingSlash(Uri uri) =>
         uri.AbsolutePath.EndsWith("/", StringComparison.Ordinal)

@@ -174,7 +174,7 @@ public sealed class MailSendService(
             logs,
             "SMTP",
             $"account:{accountId}:send");
-        using var client = new SmtpClient(protocolLog);
+        using var client = CreateSmtpClient(protocolLog, account);
         await client.ConnectAsync(
             account.SmtpHost,
             account.SmtpPort,
@@ -297,7 +297,7 @@ public sealed class MailSendService(
             logs,
             "IMAP",
             $"account:{accountId}:draft");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await ConnectImapAsync(client, account, credential, cancellationToken);
         var drafts = await ResolveDraftFolderAsync(client, accountId, cancellationToken);
         await drafts.OpenAsync(FolderAccess.ReadWrite, cancellationToken);
@@ -338,7 +338,7 @@ public sealed class MailSendService(
             logs,
             "IMAP",
             $"account:{accountId}:draft-delete");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await ConnectImapAsync(client, account, credential.Value, cancellationToken);
         var drafts = await ResolveDraftFolderAsync(client, accountId, cancellationToken);
         await drafts.OpenAsync(FolderAccess.ReadWrite, cancellationToken);
@@ -394,7 +394,7 @@ public sealed class MailSendService(
             logs,
             "IMAP",
             $"account:{account.Id}:sent-append");
-        using var client = new ImapClient(protocolLog);
+        using var client = CreateImapClient(protocolLog, account);
         await ConnectImapAsync(client, account, credential, cancellationToken);
 
         var localSent = await database.GetFolderByTypeAsync(
@@ -412,6 +412,34 @@ public sealed class MailSendService(
             message.Date,
             cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);
+    }
+
+    private ImapClient CreateImapClient(
+        IProtocolLogger protocolLog,
+        MailAccount account)
+    {
+        var client = new ImapClient(protocolLog);
+        MailTlsValidation.Configure(
+            client,
+            logs,
+            "IMAP",
+            $"account:{account.Id}",
+            account.ImapHost);
+        return client;
+    }
+
+    private SmtpClient CreateSmtpClient(
+        IProtocolLogger protocolLog,
+        MailAccount account)
+    {
+        var client = new SmtpClient(protocolLog);
+        MailTlsValidation.Configure(
+            client,
+            logs,
+            "SMTP",
+            $"account:{account.Id}",
+            account.SmtpHost);
+        return client;
     }
 
     private static Task ConnectImapAsync(
