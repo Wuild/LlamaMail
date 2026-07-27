@@ -34,6 +34,7 @@ public sealed class MailBackgroundMonitorService(
 
     private readonly object _lifecycleLock = new();
     private readonly CancellationTokenSource _shutdown = new();
+    private readonly SemaphoreSlim _reconcileSignal = new(0, 1);
     private readonly Dictionary<long, AccountWorker> _workers = [];
     private Task? _supervisorTask;
 
@@ -43,6 +44,23 @@ public sealed class MailBackgroundMonitorService(
     {
         lock (_lifecycleLock)
             _supervisorTask ??= Task.Run(() => SuperviseAsync(_shutdown.Token));
+    }
+
+    public void RequestReconciliation()
+    {
+        try
+        {
+            if (_reconcileSignal.CurrentCount == 0)
+                _reconcileSignal.Release();
+        }
+        catch (SemaphoreFullException)
+        {
+            // A reconciliation request is already pending.
+        }
+        catch (ObjectDisposedException)
+        {
+            // Application shutdown already completed.
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -67,6 +85,7 @@ public sealed class MailBackgroundMonitorService(
         }
 
         _shutdown.Dispose();
+        _reconcileSignal.Dispose();
     }
 
     private async Task SuperviseAsync(CancellationToken cancellationToken)
@@ -97,7 +116,9 @@ public sealed class MailBackgroundMonitorService(
                         exception.ToString());
                 }
 
-                await Task.Delay(AccountRefreshInterval, cancellationToken)
+                await _reconcileSignal.WaitAsync(
+                        AccountRefreshInterval,
+                        cancellationToken)
                     .ConfigureAwait(false);
             }
         }

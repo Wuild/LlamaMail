@@ -156,6 +156,8 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] private bool _accountAttachVCard;
     [ObservableProperty] private bool _isContactSyncing;
     [ObservableProperty] private bool _isCalendarSyncing;
+    private readonly HashSet<long> _contactSyncingAccountIds = [];
+    private readonly HashSet<long> _calendarSyncingAccountIds = [];
     [ObservableProperty] private string _windowTitle = "LlamaMail";
 
     [ObservableProperty]
@@ -354,7 +356,7 @@ public partial class MainViewModel : ViewModelBase
         // Startup is cache-first. Load the selected account's folders and
         // messages explicitly before the main window is shown. Background
         // synchronization starts only after this method has completed.
-        if (SelectedAccount is not null)
+        if (SelectedAccount is { SyncEmail: true })
         {
             _suppressFolderMessageReload = true;
             try
@@ -393,11 +395,11 @@ public partial class MainViewModel : ViewModelBase
             item => item.Account.Id);
         ReconcileByKey(
             ContactAccounts,
-            orderedAccounts,
+            orderedAccounts.Where(account => account.SyncContacts),
             account => account.Id);
         ReconcileByKey(
             CalendarAccounts,
-            orderedAccounts,
+            orderedAccounts.Where(account => account.SyncCalendar),
             account => account.Id);
         SelectedContactAccount =
             ContactAccounts.FirstOrDefault(account => account.Id == SelectedContactAccount?.Id) ??
@@ -405,6 +407,7 @@ public partial class MainViewModel : ViewModelBase
         SelectedCalendarAccount =
             CalendarAccounts.FirstOrDefault(account => account.Id == SelectedCalendarAccount?.Id) ??
             CalendarAccounts.FirstOrDefault();
+        ReconcileEnabledAccountSections();
         await RefreshMailboxTreeAsync();
         UpdateWindowTitle();
 
@@ -412,7 +415,12 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasNoAccounts));
         OnPropertyChanged(nameof(ShowOnboarding));
         OnPropertyChanged(nameof(ShowApplicationShell));
-        SelectedAccount = Accounts.FirstOrDefault(account => account.Id == previousId) ?? Accounts.FirstOrDefault();
+        SelectedAccount =
+            Accounts.FirstOrDefault(account =>
+                account.Id == previousId && account.SyncEmail) ??
+            Accounts.FirstOrDefault(account => account.SyncEmail) ??
+            Accounts.FirstOrDefault(account => account.Id == previousId) ??
+            Accounts.FirstOrDefault();
         UpdateAccountSettingsIndicators();
         StatusText = Accounts.Count == 0 ? "Add an account to begin" : "Ready";
     }
@@ -531,7 +539,7 @@ public partial class MainViewModel : ViewModelBase
         IReadOnlyList<string>? addresses = null,
         IReadOnlyList<string>? websites = null)
     {
-        var account = SelectedContactAccount ?? SelectedAccount;
+        var account = SelectedContactAccount;
         if (_services is null || account is null)
             throw new InvalidOperationException("Select an account before adding a contact.");
         if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
@@ -567,7 +575,7 @@ public partial class MainViewModel : ViewModelBase
         IReadOnlyList<string> addresses,
         IReadOnlyList<string> websites)
     {
-        var account = SelectedContactAccount ?? SelectedAccount;
+        var account = SelectedContactAccount;
         if (_services is null || account is null)
             throw new InvalidOperationException("Select an account before adding a contact.");
         var email = emails.FirstOrDefault() ?? "";
@@ -1107,15 +1115,17 @@ public partial class MainViewModel : ViewModelBase
 
     private async Task SyncContactAccountAsync(MailAccount account)
     {
-        if (_services is null || IsContactSyncing)
+        if (_services is null)
             return;
         if (!account.SyncContacts)
         {
             StatusText = "Contact synchronization is disabled for this account";
             return;
         }
+        if (!_contactSyncingAccountIds.Add(account.Id))
+            return;
 
-        IsContactSyncing = true;
+        UpdateDavSyncIndicators();
         StatusText = $"Syncing contacts for {account.DisplayLabel}…";
         try
         {
@@ -1135,21 +1145,24 @@ public partial class MainViewModel : ViewModelBase
         }
         finally
         {
-            IsContactSyncing = false;
+            _contactSyncingAccountIds.Remove(account.Id);
+            UpdateDavSyncIndicators();
         }
     }
 
     private async Task SyncCalendarAccountAsync(MailAccount account)
     {
-        if (_services is null || IsCalendarSyncing)
+        if (_services is null)
             return;
         if (!account.SyncCalendar)
         {
             StatusText = "Calendar synchronization is disabled for this account";
             return;
         }
+        if (!_calendarSyncingAccountIds.Add(account.Id))
+            return;
 
-        IsCalendarSyncing = true;
+        UpdateDavSyncIndicators();
         StatusText = $"Syncing calendar for {account.DisplayLabel}…";
         try
         {
@@ -1166,8 +1179,19 @@ public partial class MainViewModel : ViewModelBase
         }
         finally
         {
-            IsCalendarSyncing = false;
+            _calendarSyncingAccountIds.Remove(account.Id);
+            UpdateDavSyncIndicators();
         }
+    }
+
+    private void UpdateDavSyncIndicators()
+    {
+        IsContactSyncing = SelectedContactAccount is { } contactAccount
+            ? _contactSyncingAccountIds.Contains(contactAccount.Id)
+            : _contactSyncingAccountIds.Count > 0;
+        IsCalendarSyncing = SelectedCalendarAccount is { } calendarAccount
+            ? _calendarSyncingAccountIds.Contains(calendarAccount.Id)
+            : _calendarSyncingAccountIds.Count > 0;
     }
 
     public Task CreateCalendarEventAsync(
@@ -1892,9 +1916,25 @@ public partial class MainViewModel : ViewModelBase
     partial void OnAccountSmtpPortChanged(string value) => ScheduleAccountSettingsSave();
     partial void OnAccountCardDavUrlChanged(string value) => ScheduleAccountSettingsSave();
     partial void OnAccountCalDavUrlChanged(string value) => ScheduleAccountSettingsSave();
-    partial void OnAccountSyncEmailChanged(bool value) => ScheduleAccountSettingsSave();
-    partial void OnAccountSyncContactsChanged(bool value) => ScheduleAccountSettingsSave();
-    partial void OnAccountSyncCalendarChanged(bool value) => ScheduleAccountSettingsSave();
+    partial void OnAccountSyncEmailChanged(bool value)
+    {
+        ApplyAccountModuleSetting(account => account.SyncEmail = value);
+        ScheduleAccountSettingsSave();
+        if (!_isLoadingAccountEditor && value)
+            _ = RefreshMailboxTreeAsync();
+    }
+
+    partial void OnAccountSyncContactsChanged(bool value)
+    {
+        ApplyAccountModuleSetting(account => account.SyncContacts = value);
+        ScheduleAccountSettingsSave();
+    }
+
+    partial void OnAccountSyncCalendarChanged(bool value)
+    {
+        ApplyAccountModuleSetting(account => account.SyncCalendar = value);
+        ScheduleAccountSettingsSave();
+    }
     partial void OnAccountSyncIntervalMinutesChanged(string value) => ScheduleAccountSettingsSave();
     partial void OnAccountSyncLookbackMonthsChanged(string value) => ScheduleAccountSettingsSave();
     partial void OnAccountReplyToChanged(string value) => ScheduleAccountSettingsSave();
@@ -2017,8 +2057,9 @@ public partial class MainViewModel : ViewModelBase
         return true;
     }
 
-    private Task PersistAccountSettingsAsync(AccountSettingsSnapshot snapshot) =>
-        _services!.BackgroundJobs.RunAsync(
+    private async Task PersistAccountSettingsAsync(AccountSettingsSnapshot snapshot)
+    {
+        await _services!.BackgroundJobs.RunAsync(
             $"account-settings:{snapshot.AccountId}",
             token => _services.Database.UpdateAccountSettingsAsync(
                 snapshot.AccountId,
@@ -2040,6 +2081,80 @@ public partial class MainViewModel : ViewModelBase
                 snapshot.SignatureIsHtml,
                 snapshot.AttachVCard,
                 token));
+        _services.MailMonitor.RequestReconciliation();
+        _services.DavMonitor.RequestReconciliation();
+    }
+
+    private void ApplyAccountModuleSetting(Action<MailAccount> update)
+    {
+        if (_isLoadingAccountEditor || SelectedAccount is null)
+            return;
+
+        update(SelectedAccount);
+        ReconcileEnabledAccountSections();
+    }
+
+    private void ReconcileEnabledAccountSections()
+    {
+        var orderedAccounts = Accounts.ToList();
+        ReconcileByKey(
+            ContactAccounts,
+            orderedAccounts.Where(account => account.SyncContacts),
+            account => account.Id);
+        ReconcileByKey(
+            CalendarAccounts,
+            orderedAccounts.Where(account => account.SyncCalendar),
+            account => account.Id);
+
+        var contactAccountId = SelectedContactAccount?.Id;
+        SelectedContactAccount =
+            ContactAccounts.FirstOrDefault(account =>
+                account.Id == contactAccountId) ??
+            ContactAccounts.FirstOrDefault();
+        if (SelectedContactAccount is null)
+        {
+            SelectedContactAddressBook = null;
+            ContactAddressBooks.Clear();
+            SelectedContact = null;
+            Contacts.Clear();
+            OnPropertyChanged(nameof(HasContacts));
+            OnPropertyChanged(nameof(HasNoContacts));
+        }
+
+        var calendarAccountId = SelectedCalendarAccount?.Id;
+        SelectedCalendarAccount =
+            CalendarAccounts.FirstOrDefault(account =>
+                account.Id == calendarAccountId) ??
+            CalendarAccounts.FirstOrDefault();
+        if (SelectedCalendarAccount is null)
+        {
+            SelectedCalendarEvent = null;
+            CalendarEvents.Clear();
+            RebuildCalendarDays();
+            OnPropertyChanged(nameof(HasCalendarEvents));
+            OnPropertyChanged(nameof(HasNoCalendarEvents));
+        }
+
+        var enabledMailAccountIds = orderedAccounts
+            .Where(account => account.SyncEmail)
+            .Select(account => account.Id)
+            .ToHashSet();
+        for (var index = Mailboxes.Count - 1; index >= 0; index--)
+        {
+            if (!enabledMailAccountIds.Contains(Mailboxes[index].Account.Id))
+                Mailboxes.RemoveAt(index);
+        }
+
+        if (SelectedFolder is { } folder &&
+            !enabledMailAccountIds.Contains(folder.AccountId))
+        {
+            SelectedFolder = null;
+            SelectedMessage = null;
+            Messages.Clear();
+        }
+        UpdateSelectedAccountIndicators();
+        UpdateSelectedFolderIndicators();
+    }
 
     [RelayCommand(CanExecute = nameof(CanSync))]
     private async Task SyncAsync()
@@ -2566,6 +2681,7 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnSelectedContactAccountChanged(MailAccount? value)
     {
+        UpdateDavSyncIndicators();
         if (_suppressContactContentReload ||
             _services is null || value is null || !IsContactsSection)
             return;
@@ -2585,6 +2701,7 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnSelectedCalendarAccountChanged(MailAccount? value)
     {
+        UpdateDavSyncIndicators();
         if (_suppressCalendarContentReload ||
             _services is null || value is null || !IsCalendarSection)
             return;
@@ -2771,9 +2888,9 @@ public partial class MainViewModel : ViewModelBase
         if (IsMailSection)
             await LoadFoldersAsync();
         else if (IsContactsSection)
-            await LoadContactsAsync(SelectedContactAccount ?? SelectedAccount);
+            await LoadContactsAsync(SelectedContactAccount);
         else if (IsCalendarSection)
-            await LoadCalendarEventsAsync(SelectedCalendarAccount ?? SelectedAccount);
+            await LoadCalendarEventsAsync(SelectedCalendarAccount);
     }
 
     private async Task LoadFoldersAsync(bool preserveMessageSelection = false)
@@ -2824,9 +2941,21 @@ public partial class MainViewModel : ViewModelBase
         if (_services is null)
             return;
 
-        for (var targetIndex = 0; targetIndex < Accounts.Count; targetIndex++)
+        var enabledAccounts = Accounts
+            .Where(account => account.SyncEmail)
+            .ToList();
+        var enabledAccountIds = enabledAccounts
+            .Select(account => account.Id)
+            .ToHashSet();
+        for (var index = Mailboxes.Count - 1; index >= 0; index--)
         {
-            var account = Accounts[targetIndex];
+            if (!enabledAccountIds.Contains(Mailboxes[index].Account.Id))
+                Mailboxes.RemoveAt(index);
+        }
+
+        for (var targetIndex = 0; targetIndex < enabledAccounts.Count; targetIndex++)
+        {
+            var account = enabledAccounts[targetIndex];
             var folders = await _services.BackgroundJobs.RunAsync(
                 $"folders-read:{account.Id}",
                 token => _services.Database.GetFoldersAsync(account.Id, token));
@@ -2849,8 +2978,6 @@ public partial class MainViewModel : ViewModelBase
                 Mailboxes[targetIndex].Update(account, orderedFolders);
             }
         }
-        while (Mailboxes.Count > Accounts.Count)
-            Mailboxes.RemoveAt(Mailboxes.Count - 1);
         UpdateSelectedAccountIndicators();
         UpdateSelectedFolderIndicators();
     }
@@ -2860,7 +2987,7 @@ public partial class MainViewModel : ViewModelBase
         if (_services is null)
             return;
         var account = Accounts.FirstOrDefault(item => item.Id == accountId);
-        if (account is null)
+        if (account is null || !account.SyncEmail)
             return;
         var folders = await _services.BackgroundJobs.RunAsync(
             $"folders-read:{account.Id}",
@@ -2869,7 +2996,10 @@ public partial class MainViewModel : ViewModelBase
         var mailbox = Mailboxes.FirstOrDefault(item => item.Account.Id == accountId);
         if (mailbox is null)
         {
-            var accountIndex = Accounts.IndexOf(account);
+            var accountIndex = Accounts
+                .Where(item => item.SyncEmail)
+                .ToList()
+                .IndexOf(account);
             Mailboxes.Insert(
                 Math.Clamp(accountIndex, 0, Mailboxes.Count),
                 new AccountMailboxViewModel(
@@ -3287,7 +3417,7 @@ public partial class MainViewModel : ViewModelBase
 
     private async Task LoadContactsAsync(MailAccount? requestedAccount = null)
     {
-        var account = requestedAccount ?? SelectedContactAccount ?? SelectedAccount;
+        var account = requestedAccount ?? SelectedContactAccount;
         if (_services is null || account is null)
             return;
 
@@ -3363,7 +3493,7 @@ public partial class MainViewModel : ViewModelBase
 
     private async Task LoadCalendarEventsAsync(MailAccount? requestedAccount = null)
     {
-        var account = requestedAccount ?? SelectedCalendarAccount ?? SelectedAccount;
+        var account = requestedAccount ?? SelectedCalendarAccount;
         if (_services is null || account is null)
             return;
 

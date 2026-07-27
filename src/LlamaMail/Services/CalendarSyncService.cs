@@ -382,12 +382,48 @@ public sealed partial class CalendarSyncService(
             Convert.ToBase64String(
                 Encoding.UTF8.GetBytes($"{credential.Username}:{credential.Secret}")));
 
-        var discovery = await PropFindAsync(
-            client,
-            endpoint,
-            DiscoveryBody,
-            "0",
-            cancellationToken);
+        DavResponse discovery;
+        try
+        {
+            discovery = await PropFindAsync(
+                client,
+                endpoint,
+                DiscoveryBody,
+                "0",
+                cancellationToken);
+        }
+        catch (HttpRequestException exception) when (
+            !string.IsNullOrWhiteSpace(account.CalDavUrl) &&
+            exception.StatusCode is
+                HttpStatusCode.Unauthorized or
+                HttpStatusCode.Forbidden or
+                HttpStatusCode.NotFound)
+        {
+            logs.Write(
+                "CALDAV",
+                "warning",
+                $"DISCOVER account:{accountId}",
+                $"Stored CalDAV endpoint '{endpoint}' returned " +
+                $"{(int)exception.StatusCode.Value}. Rediscovering it.");
+            var rediscovered = await davDiscovery.DiscoverAsync(
+                account.Email,
+                credential.Username,
+                credential.Secret,
+                account.ImapHost,
+                cancellationToken);
+            if (!DavUri.TryCreateHttp(
+                    rediscovered.CalDavUrl,
+                    out var rediscoveredEndpoint))
+                throw;
+
+            endpoint = rediscoveredEndpoint;
+            discovery = await PropFindAsync(
+                client,
+                endpoint,
+                DiscoveryBody,
+                "0",
+                cancellationToken);
+        }
         var homeHref = FindHref(discovery.Document, CalDav + "calendar-home-set");
         if (homeHref is null)
         {
@@ -550,7 +586,9 @@ public sealed partial class CalendarSyncService(
             {
                 throw new HttpRequestException(
                     $"CalDAV request to {current} failed with " +
-                    $"{(int)response.StatusCode} {response.ReasonPhrase}.");
+                    $"{(int)response.StatusCode} {response.ReasonPhrase}.",
+                    null,
+                    response.StatusCode);
             }
             return new DavResponse(current, XDocument.Parse(xml));
         }

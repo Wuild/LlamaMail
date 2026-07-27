@@ -942,9 +942,11 @@ public sealed class ComposeWindowModel
 {
     public ComposeWindowModel(IEnumerable<MailAccount> accounts, MailAccount? selectedAccount)
     {
-        foreach (var account in accounts)
+        foreach (var account in accounts.Where(account => account.SyncEmail))
             Accounts.Add(account);
-        SelectedAccount = selectedAccount ?? Accounts.FirstOrDefault();
+        SelectedAccount = selectedAccount is { SyncEmail: true }
+            ? Accounts.FirstOrDefault(account => account.Id == selectedAccount.Id)
+            : Accounts.FirstOrDefault();
     }
 
     public ObservableCollection<MailAccount> Accounts { get; } = [];

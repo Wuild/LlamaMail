@@ -160,7 +160,48 @@ public sealed partial class ContactSyncService(
 
         using var client = CreateClient(credential.Username, credential.Secret);
 
-        var discovery = await PropFindAsync(client, endpoint, DiscoveryBody, "0", cancellationToken);
+        DavResponse discovery;
+        try
+        {
+            discovery = await PropFindAsync(
+                client,
+                endpoint,
+                DiscoveryBody,
+                "0",
+                cancellationToken);
+        }
+        catch (HttpRequestException exception) when (
+            !string.IsNullOrWhiteSpace(account.CardDavUrl) &&
+            exception.StatusCode is
+                HttpStatusCode.Unauthorized or
+                HttpStatusCode.Forbidden or
+                HttpStatusCode.NotFound)
+        {
+            logs.Write(
+                "CARDDAV",
+                "warning",
+                $"DISCOVER account:{accountId}",
+                $"Stored CardDAV endpoint '{endpoint}' returned " +
+                $"{(int)exception.StatusCode.Value}. Rediscovering it.");
+            var rediscovered = await davDiscovery.DiscoverAsync(
+                account.Email,
+                credential.Username,
+                credential.Secret,
+                account.ImapHost,
+                cancellationToken);
+            if (!DavUri.TryCreateHttp(
+                    rediscovered.CardDavUrl,
+                    out var rediscoveredEndpoint))
+                throw;
+
+            endpoint = rediscoveredEndpoint;
+            discovery = await PropFindAsync(
+                client,
+                endpoint,
+                DiscoveryBody,
+                "0",
+                cancellationToken);
+        }
         var homeHref = FindHref(discovery.Document, CardDav + "addressbook-home-set");
         if (homeHref is null)
         {
@@ -455,7 +496,10 @@ public sealed partial class ContactSyncService(
             if (!response.IsSuccessStatusCode && response.StatusCode != (HttpStatusCode)207)
             {
                 throw new HttpRequestException(
-                    $"CardDAV request to {current} failed with {(int)response.StatusCode} {response.ReasonPhrase}.");
+                    $"CardDAV request to {current} failed with " +
+                    $"{(int)response.StatusCode} {response.ReasonPhrase}.",
+                    null,
+                    response.StatusCode);
             }
 
             return new DavResponse(current, XDocument.Parse(xml));

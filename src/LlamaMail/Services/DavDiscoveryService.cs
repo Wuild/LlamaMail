@@ -129,7 +129,7 @@ public sealed class DavDiscoveryService(
                 $"https://{host}/"
             }
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(value => new Uri(value))
+            .Select(DavUri.CreateHttp)
             .ToArray();
     }
 
