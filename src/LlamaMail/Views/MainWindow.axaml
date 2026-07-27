@@ -369,7 +369,7 @@
                                     Click="Compose_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="9">
                                     <LucideIcon Kind="SquarePen" Size="16" StrokeWidth="1.8" />
-                                    <TextBlock Text="Compose" FontWeight="SemiBold" />
+                                    <TextBlock Text="{DynamicResource Loc.Compose}" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Button>
                         </Border>
@@ -869,7 +869,7 @@
                                 BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
                             <Grid Margin="9,8">
                                 <TextBox x:Name="MailSearchBox"
-                                         Grid.Column="0" Height="48" PlaceholderText="Search mail"
+                                         Grid.Column="0" Height="48" PlaceholderText="{DynamicResource Loc.SearchMail}"
                                          Text="{Binding SearchModalQuery}"
                                          IsReadOnly="True"
                                          Tapped="MailSearch_Tapped"
@@ -1796,7 +1796,7 @@
                                          Height="40"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Center"
-                                         PlaceholderText="Search contacts"
+                                         PlaceholderText="{DynamicResource Loc.SearchContacts}"
                                          Text="{Binding ContactSearchText, Mode=TwoWay,
                                                         UpdateSourceTrigger=PropertyChanged}" />
                                 <Button Grid.Column="6" Classes="primary"

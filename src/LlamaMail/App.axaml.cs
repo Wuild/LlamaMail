@@ -31,6 +31,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        LocalizationService.Apply("system");
         _trayIcon = TrayIcon.GetIcons(this)?.FirstOrDefault();
         _trayComposeMenuItem = FindTrayMenuItem("Compose email");
         ConfigureTrayMenuIcons();

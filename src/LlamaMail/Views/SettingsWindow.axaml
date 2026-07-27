@@ -41,25 +41,25 @@
                 <StackPanel>
                     <Button Classes="settings-nav"
                             Classes.active="{Binding IsApplicationSettings}"
-                            Content="Application"
+                            Content="{DynamicResource Loc.Application}"
                             Command="{Binding ShowApplicationSettingsCommand}" />
                     <Button Classes="settings-nav"
                             Classes.active="{Binding IsAppearanceSettings}"
-                            Content="Appearance"
+                            Content="{DynamicResource Loc.Appearance}"
                             Command="{Binding ShowAppearanceSettingsCommand}" />
                     <Button Classes="settings-nav"
                             Classes.active="{Binding IsWhitelistSettings}"
-                            Content="Remote content"
+                            Content="{DynamicResource Loc.RemoteContent}"
                             Command="{Binding ShowWhitelistSettingsCommand}" />
                     <Button Classes="settings-nav"
                             Classes.active="{Binding IsLegalSettings}"
-                            Content="Legal"
+                            Content="{DynamicResource Loc.Legal}"
                             Command="{Binding ShowLegalSettingsCommand}" />
                     <Button Classes="settings-nav"
                             Classes.active="{Binding IsDeveloperSettings}"
-                            Content="Developer"
+                            Content="{DynamicResource Loc.Developer}"
                             Command="{Binding ShowDeveloperSettingsCommand}" />
-                    <TextBlock Text="ACCOUNTS" Classes="label" FontWeight="Bold" Margin="9,20,9,8" />
+                    <TextBlock Text="{DynamicResource Loc.Accounts}" Classes="label" FontWeight="Bold" Margin="9,20,9,8" />
                     <ItemsControl ItemsSource="{Binding AccountSettingsItems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -91,7 +91,7 @@
                             Click="AddAccount_Click">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <lucide:LucideIcon Kind="Plus" Size="15" />
-                            <TextBlock Text="Add account" />
+                            <TextBlock Text="{DynamicResource Loc.AddAccount}" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -104,52 +104,52 @@
             <Grid x:Name="SettingsRoot" Margin="34,28,34,48"
                   HorizontalAlignment="Stretch">
                 <StackPanel IsVisible="{Binding IsApplicationSettings}">
-                    <TextBlock Text="Application" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <TextBlock Text="{DynamicResource Loc.Application}" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
                     <Border Classes="settings-card">
                         <StackPanel>
-                            <TextBlock Text="Updates" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="{DynamicResource Loc.Updates}" FontSize="16" FontWeight="SemiBold" />
                             <Border Classes="settings-row">
                                 <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel><TextBlock Text="Auto update" /><TextBlock Text="Download, install, and restart automatically during startup." Classes="muted" FontSize="11" /></StackPanel>
+                                    <StackPanel><TextBlock Text="{DynamicResource Loc.AutoUpdate}" /><TextBlock Text="{DynamicResource Loc.AutoUpdateDescription}" Classes="muted" FontSize="11" /></StackPanel>
                                     <ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsAutoUpdateEnabled, Mode=TwoWay}" />
                                 </Grid>
                             </Border>
-                            <Button Content="Check for updates" HorizontalAlignment="Left" Margin="0,10,0,0"
+                            <Button Content="{DynamicResource Loc.CheckForUpdates}" HorizontalAlignment="Left" Margin="0,10,0,0"
                                     Command="{Binding CheckForUpdatesCommand}" />
                         </StackPanel>
                     </Border>
                     <Border Classes="settings-card">
                         <StackPanel>
-                            <TextBlock Text="General" FontSize="16" FontWeight="SemiBold" />
-                            <TextBlock Text="Language" Margin="0,12,0,5" />
+                            <TextBlock Text="{DynamicResource Loc.General}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="{DynamicResource Loc.Language}" Margin="0,12,0,5" />
                             <ComboBox Classes="form-control" SelectedIndex="{Binding SettingsLanguageIndex, Mode=TwoWay}">
-                                <ComboBoxItem Content="System default" /><ComboBoxItem Content="English (United States)" /><ComboBoxItem Content="Svenska" />
+                                <ComboBoxItem Content="{DynamicResource Loc.SystemDefault}" /><ComboBoxItem Content="{DynamicResource Loc.EnglishUnitedStates}" /><ComboBoxItem Content="{DynamicResource Loc.Swedish}" />
                             </ComboBox>
-                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Minimize to tray" /><TextBlock Text="Keep LlamaMail running in the background." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsMinimizeToTray, Mode=TwoWay}" /></Grid></Border>
-                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Start on login" /><TextBlock Text="Start LlamaMail automatically when you sign in." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsStartOnLogin, Mode=TwoWay}" /></Grid></Border>
-                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Show unread in titlebar" /><TextBlock Text="Include unread count in the window title." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsShowUnreadInTitleBar, Mode=TwoWay}" /></Grid></Border>
-                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Spell check" /><TextBlock Text="Check spelling while composing." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsSpellcheckEnabled, Mode=TwoWay}" /></Grid></Border>
-                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Notification sound" /><TextBlock Text="Play a sound for new mail." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsPlayNotificationSound, Mode=TwoWay}" /></Grid></Border>
+                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="{DynamicResource Loc.MinimizeToTray}" /><TextBlock Text="{DynamicResource Loc.MinimizeToTrayDescription}" Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsMinimizeToTray, Mode=TwoWay}" /></Grid></Border>
+                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="{DynamicResource Loc.StartOnLogin}" /><TextBlock Text="{DynamicResource Loc.StartOnLoginDescription}" Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsStartOnLogin, Mode=TwoWay}" /></Grid></Border>
+                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="{DynamicResource Loc.ShowUnreadInTitlebar}" /><TextBlock Text="{DynamicResource Loc.ShowUnreadInTitlebarDescription}" Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsShowUnreadInTitleBar, Mode=TwoWay}" /></Grid></Border>
+                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="{DynamicResource Loc.SpellCheck}" /><TextBlock Text="{DynamicResource Loc.SpellCheckDescription}" Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsSpellcheckEnabled, Mode=TwoWay}" /></Grid></Border>
+                            <Border Classes="settings-row"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="{DynamicResource Loc.NotificationSound}" /><TextBlock Text="{DynamicResource Loc.NotificationSoundDescription}" Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsPlayNotificationSound, Mode=TwoWay}" /></Grid></Border>
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
                 <StackPanel IsVisible="{Binding IsAppearanceSettings}">
-                    <TextBlock Text="Appearance" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
-                    <Border Classes="settings-card"><StackPanel><TextBlock Text="Theme" FontSize="16" FontWeight="SemiBold" /><ComboBox Classes="form-control" Margin="0,10,0,0" SelectedIndex="{Binding SettingsThemeIndex, Mode=TwoWay}"><ComboBoxItem Content="Light" /><ComboBoxItem Content="Dark" /><ComboBoxItem Content="System" /></ComboBox></StackPanel></Border>
+                    <TextBlock Text="{DynamicResource Loc.Appearance}" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <Border Classes="settings-card"><StackPanel><TextBlock Text="{DynamicResource Loc.Theme}" FontSize="16" FontWeight="SemiBold" /><ComboBox Classes="form-control" Margin="0,10,0,0" SelectedIndex="{Binding SettingsThemeIndex, Mode=TwoWay}"><ComboBoxItem Content="{DynamicResource Loc.Light}" /><ComboBoxItem Content="{DynamicResource Loc.Dark}" /><ComboBoxItem Content="{DynamicResource Loc.System}" /></ComboBox></StackPanel></Border>
                     <Border Classes="settings-card">
                         <StackPanel>
-                            <TextBlock Text="Mail view" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="{DynamicResource Loc.MailView}" FontSize="16" FontWeight="SemiBold" />
                             <ComboBox Classes="form-control" Margin="0,10,0,0"
                                       SelectedIndex="{Binding SettingsMailViewIndex, Mode=TwoWay}">
-                                <ComboBoxItem Content="Top Table" />
-                                <ComboBoxItem Content="Side List" />
+                                <ComboBoxItem Content="{DynamicResource Loc.TopTable}" />
+                                <ComboBoxItem Content="{DynamicResource Loc.SideList}" />
                             </ComboBox>
                             <Border Classes="settings-row">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel>
-                                        <TextBlock Text="Split mail view" />
-                                        <TextBlock Text="Show the message list and selected email together when space allows."
+                                        <TextBlock Text="{DynamicResource Loc.SplitMailView}" />
+                                        <TextBlock Text="{DynamicResource Loc.SplitMailViewDescription}"
                                                    Classes="muted" FontSize="11" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <ToggleSwitch Grid.Column="1"
@@ -161,28 +161,28 @@
                 </StackPanel>
 
                 <StackPanel IsVisible="{Binding IsWhitelistSettings}">
-                    <TextBlock Text="Remote Content" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <TextBlock Text="{DynamicResource Loc.RemoteContent}" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
                     <Border Classes="settings-card">
                         <StackPanel>
-                            <Border Classes="settings-row" Margin="0"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Block remote content" /><TextBlock Text="Block external images until allowed." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsBlockRemoteContent, Mode=TwoWay}" /></Grid></Border>
-                            <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0"><TextBox Classes="form-control" PlaceholderText="example.com or sender@example.com" Text="{Binding AllowlistEntry}" /><Button Grid.Column="1" Content="Add" Margin="8,0,0,0" Command="{Binding AddAllowlistEntryCommand}" /></Grid>
+                            <Border Classes="settings-row" Margin="0"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="{DynamicResource Loc.BlockRemoteContent}" /><TextBlock Text="{DynamicResource Loc.BlockRemoteContentDescription}" Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsBlockRemoteContent, Mode=TwoWay}" /></Grid></Border>
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,14,0,0"><TextBox Classes="form-control" PlaceholderText="example.com or sender@example.com" Text="{Binding AllowlistEntry}" /><Button Grid.Column="1" Content="{DynamicResource Loc.Add}" Margin="8,0,0,0" Command="{Binding AddAllowlistEntryCommand}" /></Grid>
                             <ItemsControl ItemsSource="{Binding RemoteContentAllowlist}" Margin="0,10,0,0"><ItemsControl.ItemTemplate><DataTemplate><Border Classes="settings-row" Margin="0,0,0,5"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding}" /><Button Grid.Column="1" Content="×" Command="{Binding #SettingsRoot.DataContext.RemoveAllowlistEntryCommand}" CommandParameter="{Binding}" /></Grid></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
                 <StackPanel IsVisible="{Binding IsLegalSettings}">
-                    <TextBlock Text="Legal" FontSize="25" FontWeight="SemiBold" />
-                    <TextBlock Text="Privacy policy and terms are available from the Help menu." Classes="muted" Margin="0,8,0,0" />
+                    <TextBlock Text="{DynamicResource Loc.Legal}" FontSize="25" FontWeight="SemiBold" />
+                    <TextBlock Text="{DynamicResource Loc.LegalDescription}" Classes="muted" Margin="0,8,0,0" />
                 </StackPanel>
 
                 <StackPanel IsVisible="{Binding IsDeveloperSettings}">
-                    <TextBlock Text="Developer" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
-                    <Border Classes="settings-card"><Border Classes="settings-row" Margin="0"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Developer mode" /><TextBlock Text="Enable diagnostics and test controls." Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsDeveloperMode, Mode=TwoWay}" /></Grid></Border></Border>
+                    <TextBlock Text="{DynamicResource Loc.Developer}" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <Border Classes="settings-card"><Border Classes="settings-row" Margin="0"><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="{DynamicResource Loc.DeveloperMode}" /><TextBlock Text="{DynamicResource Loc.DeveloperModeDescription}" Classes="muted" FontSize="11" /></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding SettingsDeveloperMode, Mode=TwoWay}" /></Grid></Border></Border>
                     <StackPanel IsVisible="{Binding AreDeveloperToolsVisible}">
                         <Border Classes="settings-card">
                             <StackPanel Spacing="12">
-                                <TextBlock Text="Test tools" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource Loc.TestTools}" FontSize="16" FontWeight="SemiBold" />
                                 <TextBlock Text="Exercise notifications and background work using the same services as the application."
                                            Classes="muted" TextWrapping="Wrap" />
                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">

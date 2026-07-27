@@ -49,8 +49,46 @@ public sealed class AccountService(
     public Task<IReadOnlyList<MailAccount>> GetAccountsAsync(CancellationToken cancellationToken = default) =>
         backgroundJobs.RunAsync(
             "accounts:read",
-            token => database.GetAccountsAsync(token),
+            GetAccountsCoreAsync,
             cancellationToken);
+
+    private async Task<IReadOnlyList<MailAccount>> GetAccountsCoreAsync(
+        CancellationToken cancellationToken)
+    {
+        var accounts = await database.GetAccountsAsync(cancellationToken);
+        foreach (var account in accounts)
+        {
+            var incomingHost = await ResolveLegacyAutoconfigAliasAsync(
+                account.ImapHost,
+                cancellationToken);
+            var smtpHost = await ResolveLegacyAutoconfigAliasAsync(
+                account.SmtpHost,
+                cancellationToken);
+            if (incomingHost.Equals(
+                    account.ImapHost,
+                    StringComparison.OrdinalIgnoreCase) &&
+                smtpHost.Equals(
+                    account.SmtpHost,
+                    StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            logs.Write(
+                "APP",
+                "info",
+                $"account:{account.Id}:tls-host-migration",
+                $"Replaced legacy autoconfig aliases " +
+                $"'{account.ImapHost}'/'{account.SmtpHost}' with their " +
+                $"canonical TLS hosts '{incomingHost}'/'{smtpHost}'.");
+            account.ImapHost = incomingHost;
+            account.SmtpHost = smtpHost;
+            await database.UpdateAccountMailHostsAsync(
+                account.Id,
+                incomingHost,
+                smtpHost,
+                cancellationToken);
+        }
+        return accounts;
+    }
 
     public Task<long> AddAccountAsync(
         AddMailAccountRequest request,
@@ -139,6 +177,12 @@ public sealed class AccountService(
                 "POP3",
                 $"verify:{request.Email}");
             using var pop3 = new Pop3Client(protocolLog);
+            MailTlsValidation.Configure(
+                pop3,
+                logs,
+                "POP3",
+                $"verify:{request.Email}",
+                request.ImapHost);
             await pop3.ConnectAsync(
                 request.ImapHost,
                 request.ImapPort,
@@ -154,6 +198,12 @@ public sealed class AccountService(
                 "IMAP",
                 $"verify:{request.Email}");
             using var imap = new ImapClient(protocolLog);
+            MailTlsValidation.Configure(
+                imap,
+                logs,
+                "IMAP",
+                $"verify:{request.Email}",
+                request.ImapHost);
             await imap.ConnectAsync(
                 request.ImapHost,
                 request.ImapPort,
@@ -168,6 +218,12 @@ public sealed class AccountService(
             "SMTP",
             $"verify:{request.Email}");
         using var smtp = new SmtpClient(smtpProtocolLog);
+        MailTlsValidation.Configure(
+            smtp,
+            logs,
+            "SMTP",
+            $"verify:{request.Email}",
+            request.SmtpHost);
         await smtp.ConnectAsync(
             request.SmtpHost,
             request.SmtpPort,
@@ -368,6 +424,48 @@ public sealed class AccountService(
         host.Contains("google.com", StringComparison.OrdinalIgnoreCase) ||
         host.Contains("outlook.com", StringComparison.OrdinalIgnoreCase) ||
         host.Contains("protection.outlook.com", StringComparison.OrdinalIgnoreCase);
+
+    private async Task<string> ResolveLegacyAutoconfigAliasAsync(
+        string host,
+        CancellationToken cancellationToken)
+    {
+        if (!host.StartsWith(
+                "autoconfig.",
+                StringComparison.OrdinalIgnoreCase))
+            return host;
+
+        try
+        {
+            var dns = new LookupClient(new LookupClientOptions
+            {
+                Timeout = TimeSpan.FromSeconds(4),
+                Retries = 1,
+                UseCache = true
+            });
+            var response = await dns.QueryAsync(
+                host,
+                QueryType.CNAME,
+                cancellationToken: cancellationToken);
+            return response.Answers
+                       .CnameRecords()
+                       .Select(record =>
+                           record.CanonicalName.Value.TrimEnd('.'))
+                       .FirstOrDefault(candidate =>
+                           !string.IsNullOrWhiteSpace(candidate)) ??
+                   host;
+        }
+        catch (Exception exception) when (
+            exception is DnsResponseException or TaskCanceledException)
+        {
+            logs.Write(
+                "APP",
+                "warn",
+                "mail-tls-host-migration",
+                $"Could not resolve legacy host '{host}': " +
+                exception.Message);
+            return host;
+        }
+    }
 
     private static string Value(XElement parent, string localName) =>
         parent.Elements().First(element => element.Name.LocalName == localName).Value.Trim();

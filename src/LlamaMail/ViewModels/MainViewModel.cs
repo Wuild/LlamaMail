@@ -1784,19 +1784,12 @@ public partial class MainViewModel : ViewModelBase
         };
     }
 
-    private static void ApplyLanguage(string language)
+    private void ApplyLanguage(string language)
     {
-        var useSystem =
-            language.Equals("system", StringComparison.OrdinalIgnoreCase);
-        var culture = useSystem
-            ? SystemCulture
-            : CultureInfo.GetCultureInfo(language);
-        var uiCulture = useSystem ? SystemUiCulture : culture;
-
-        CultureInfo.CurrentCulture = culture;
-        CultureInfo.CurrentUICulture = uiCulture;
-        CultureInfo.DefaultThreadCurrentCulture = culture;
-        CultureInfo.DefaultThreadCurrentUICulture = uiCulture;
+        LocalizationService.Apply(language);
+        OnPropertyChanged(nameof(CalendarPeriodLabel));
+        RebuildCalendarDays();
+        OnPropertyChanged(nameof(CalendarHourLabels));
     }
 
     [RelayCommand]

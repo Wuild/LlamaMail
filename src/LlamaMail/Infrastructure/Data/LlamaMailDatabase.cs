@@ -405,6 +405,27 @@ public sealed class LlamaMailDatabase
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    public async Task UpdateAccountMailHostsAsync(
+        long accountId,
+        string incomingHost,
+        string smtpHost,
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = await OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            UPDATE accounts
+            SET imap_host = $incomingHost,
+                smtp_host = $smtpHost
+            WHERE id = $accountId
+            """;
+        command.Parameters.AddWithValue("$accountId", accountId);
+        command.Parameters.AddWithValue("$incomingHost", incomingHost.Trim());
+        command.Parameters.AddWithValue("$smtpHost", smtpHost.Trim());
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     public async Task SetCardDavUrlAsync(
         long accountId,
         string cardDavUrl,
